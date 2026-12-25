@@ -37,6 +37,8 @@ button svg{height:1.38em;width:1.38em;stroke:currentColor;fill:none;stroke-width
 .round{width:46px;height:46px;font-size:16px;position:absolute}
 #music,#screen{top:var(--top)}
 #music{left:var(--edge)}
+#music.waiting{animation:listen 1.9s ease-out 3}
+@keyframes listen{0%,100%{box-shadow:0 0 0 0 #ffd08800}24%{box-shadow:0 0 0 2px #ffd08861,0 0 12px #ffcc6848}90%{box-shadow:0 0 0 9px #ffd08800}}
 #screen{right:var(--edge)}
 .wave{display:none;gap:2px;align-items:center;height:18px}
 .wave i{background:currentColor;height:4px;width:2px;border-radius:4px;animation:bars .8s alternate infinite ease-in-out}
@@ -60,10 +62,6 @@ nav button{pointer-events:auto;height:clamp(46px,6svh,54px);padding:0 clamp(18px
 .memory img{position:absolute;inset:4.65%;width:90.7%;height:90.7%;object-fit:cover;border-radius:3%;box-shadow:0 0 1px 1px #774121,inset 0 0 1px 2px #fece76;pointer-events:none}
 .memory:after{position:absolute;content:"";inset:2.3%;border:1px solid #fff1bd9c;border-radius:4%;background:linear-gradient(130deg,#fff4cf24,transparent 55%);pointer-events:none}
 .memory:hover{filter:brightness(1.09)}
-#camBox{width:clamp(99px,13vw,178px);position:absolute;right:var(--edge);top:calc(var(--top) + 66px);border:1px solid #ffcf8280;background:#200e11;border-radius:14px;box-shadow:0 4px 20px #1004077d}
-#cam{width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1);border-radius:14px;display:block}
-#camFlag{position:absolute;bottom:6px;left:6px;font-size:12px;padding:3px 7px;border-radius:10px;background:#170910cc}
-#exitCam{width:31px;height:31px;font-size:12px;top:-9px;right:-8px;background:#29191a}
 dialog{background:transparent;border:0;color:inherit;overflow:visible;padding:0;max-height:none;max-width:none}
 dialog::backdrop{background:#090408c9;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 dialog[open]{animation:appear .32s ease-out}
@@ -86,7 +84,6 @@ nav{gap:8px}
 nav button{font-size:.875rem;letter-spacing:0;gap:5px;height:46px;padding:0 clamp(10px,3.65vw,22px)}
 #hint{font-size:.81rem;letter-spacing:.05em}
 #hint b{margin:0 .48em}
-#camBox{top:calc(var(--top) + 87px);right:12px}
 }
 @media(max-width:374px){nav{gap:6px}nav button{padding:0 9px;font-size:.82rem}#hint{font-size:.76rem}}
 @media(max-height:545px) and (orientation:landscape){
@@ -101,7 +98,6 @@ nav{flex-direction:column;gap:9px}
 nav button{width:112px;font-size:.84rem;height:40px;padding:0 8px;gap:5px}
 footer{right:var(--edge);left:auto;bottom:var(--bottom)}
 #hint{position:fixed;left:12%;right:12%;bottom:8px;margin:0;font-size:.75rem}
-#camBox{right:auto;left:var(--edge);top:34%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -161,7 +157,6 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 #guide .fine{margin-bottom:19px}
 @media (max-width:660px){
  #screen,#resetView{top:calc(var(--top) + 52px);width:36px;height:36px;font-size:14px}
- #camBox{top:calc(var(--top) + 91px);right:11px;width:94px}
  #toast{bottom:calc(var(--bottom) + 98px)}
  .camera #hint{letter-spacing:0}
  #music,#send{width:41px;height:41px}
@@ -170,7 +165,6 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
  #resetView{top:auto;bottom:var(--bottom);left:calc(var(--edge) + 58px)}
  #screen{top:var(--top);right:calc(var(--edge) + 50px)}
  #send{top:var(--top)}
- #camBox{left:var(--edge);right:auto;top:34%;width:89px}
  .camera #hint{display:block;font-size:12px;left:18%;right:18%}
  dialog{max-height:92vh}
 }
@@ -205,18 +199,38 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 #voyage{position:absolute;top:calc(var(--top) + 57px);left:var(--edge);font-size:13px;letter-spacing:.07em;padding:0 13px;height:39px;gap:6px}
 #voyage svg{width:17px;height:17px}
 #resetView:not([hidden])+#voyage,body.camera #voyage,body.immersive #voyage{display:none}
-#cam{object-fit:contain;background:#130b0e;cursor:pointer}
-#camBox{width:clamp(124px,17vw,184px)}
-#camFlag{bottom:auto;top:calc(100% + 6px);left:50%;transform:translateX(-50%);color:#ffe7b4;font-variant-numeric:tabular-nums;white-space:nowrap;background:#1d0c13de;pointer-events:none}
-#camMeter{height:3px;position:absolute;left:7%;width:86%;bottom:0;pointer-events:none;background:#ffce75;box-shadow:0 0 5px #fdb442;transform-origin:left;transform:scaleX(0);transition:transform .08s linear;border-radius:3px}
+/* The inline, muted video has a layout box for WebKit, but is transparent,
+   non-interactive and fully behind the opaque centre of the snow globe. */
+#camBox{position:absolute;isolation:isolate;right:var(--edge);top:calc(var(--top) + 72px);width:clamp(98px,10vw,122px);aspect-ratio:1}
+#camBox::before{content:'';display:block;padding-top:100%}
+#cam{position:absolute;left:22%;top:22%;width:56%;height:56%;opacity:0;pointer-events:none}
+#cam::-webkit-media-controls{display:none!important}
+#snowGlobe{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;-webkit-appearance:none;appearance:none;border-radius:50%;background:#2b151c;box-shadow:0 4px 16px #06030a80,inset 0 0 8px #f39b4955}
+.glassBall{display:block;position:absolute;inset:4.2%;overflow:hidden;isolation:isolate;border-radius:50%;background:radial-gradient(ellipse at 50% 69%,#fac579,#964531 53%,#541e26 78%,#2c1520);box-shadow:0 0 0 1px #ffdea282}
+.glassBall:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 1px 2px 3px #fff3d875,inset -3px -4px 6px #52101175;background:linear-gradient(135deg,#fff6 3%,transparent 28%,transparent 72%,#fff4 93%)}
+#bunnyAvatar{position:absolute;top:3%;left:-1%;width:102%;height:102%;pointer-events:none;transform-origin:50% 80%;animation:peek 4.2s ease-in-out infinite}
+@keyframes peek{0%,100%{transform:translateY(2%) rotate(-3deg)}50%{transform:translateY(-1%) rotate(2deg)}}
+.glassBall i{position:absolute;width:11%;height:11%;left:14%;top:26%;clip-path:polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%);background:#fff6ca;animation:glint 2.2s ease-in-out infinite}
+.glassBall i:nth-of-type(2){width:7%;height:7%;top:59%;left:81%;animation-delay:-.7s}
+.glassBall i:nth-of-type(3){width:6%;height:6%;top:65%;left:11%;animation-delay:-1.6s}
+@keyframes glint{0%,100%{transform:scale(.48);opacity:.45}50%{transform:scale(1.16);opacity:1}}
+#snowGlobe .halo{position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
+#camMeter{stroke:#ffdd87;stroke-linecap:butt;transition:stroke-dashoffset .075s linear;filter:drop-shadow(0 0 3px #ffac36)}
+#snowGlobe.ready{box-shadow:0 0 18px #ffb64f63,0 5px 14px #1e030c91}
+#snowGlobe.ready .glassBall{animation:cheer .56s ease-out}
+@keyframes cheer{0%,100%{transform:scale(1)}35%{transform:translateY(-4%) scale(1.035) rotate(-7deg)}66%{transform:translateY(1%) scale(.98) rotate(3deg)}}
+#camFlag{position:absolute;top:calc(100% - 10px);left:50%;transform:translateX(-50%);font:500 12px/1.35 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.04em;color:#ffedc6;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;min-width:76%;padding:4px 9px 5px;border-radius:16px;background:linear-gradient(165deg,#693035,#37121c);border:1px solid #f9c581a8;box-shadow:0 3px 10px #1305099c}
+#snowGlobe.ready #camFlag{color:#521b17;background:linear-gradient(160deg,#fff0ca,#f7bf75)}
+#exitCam{width:30px;height:30px;font-size:12px;top:-3px;right:-4px;background:#281419;border-color:#f9c581a6}
+#exitCam:after{position:absolute;content:'';inset:-6px}
 #retryCam:not([hidden])+#guideOk{background:none;color:#f5d5ab;font-size:15px}
 @media(max-width:660px){
  #voyage{top:calc(var(--top) + 52px);padding:0 10px;height:36px;font-size:12px;gap:3px}
- #camBox{width:min(30vw,130px);right:12px}
+ #camBox{top:calc(var(--top) + 85px);width:clamp(76px,22vw,102px);right:var(--edge)}
 }
 @media(max-height:545px) and (orientation:landscape){
  #voyage{bottom:var(--bottom);top:auto;left:calc(var(--edge) + 56px);font-size:12px;height:39px}
- #camBox{width:min(18vw,126px);right:auto;left:var(--edge)}
+ #camBox{top:31%;width:clamp(72px,20vh,96px);right:auto;left:var(--edge)}
 }
 
 </style>
@@ -251,15 +265,24 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <div id="subtitle"><i></i>垂耳兔的圣诞夜<i></i></div>
 </header>
 <button class="glass round" id="music" aria-pressed="false" title="播放《平安夜》" aria-label="播放《平安夜》"><svg><use href="#notes"/></svg><b class="wave"><i></i><i></i><i></i></b></button>
-<audio id="song" loop preload="none" src="silent-night.mp3"></audio>
+<audio id="song" autoplay loop preload="auto" playsinline webkit-playsinline src="silent-night.mp3"></audio>
 <button class="glass round" id="screen" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
 <button class="glass round" id="send" title="分享圣诞树" aria-label="分享圣诞树"><svg><use href="#share"/></svg></button>
 <button class="glass round" id="resetView" title="重置视角" aria-label="重置视角" hidden><svg><use href="#reset"/></svg></button>
 <button class="glass" id="voyage" title="跳过开场" aria-label="跳过开场"><svg><use href="#skip"/></svg><span>跳过</span></button>
 <div id="camBox" hidden>
-<video muted autoplay playsinline webkit-playsinline x5-playsinline id="cam" aria-label="轻点恢复摄像头画面"></video>
-<div id="camFlag"></div>
-<div id="camMeter" aria-hidden="true"></div>
+<video id="cam" aria-hidden="true" tabindex="-1" style="opacity:0;pointer-events:none" muted autoplay playsinline webkit-playsinline x5-playsinline="true" disablepictureinpicture disableremoteplayback></video>
+<button id="snowGlobe" aria-label="圣诞兔，轻点恢复手势识别" aria-describedby="camFlag">
+  <span class="glassBall" aria-hidden="true">
+    <canvas id="bunnyAvatar" width="360" height="360"></canvas>
+    <i></i><i></i><i></i>
+  </span>
+  <svg class="halo" aria-hidden="true" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48.2" stroke="#f6ce8b77" stroke-width="1.1"/>
+    <circle id="camMeter" cx="50" cy="50" r="48.2" transform="rotate(-90 50 50)" stroke-width="2.8" stroke-dasharray="302.85" stroke-dashoffset="302.85"/>
+  </svg>
+  <span id="camFlag"></span>
+</button>
 <button id="exitCam" class="glass round" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button>
 </div>
 <footer>
@@ -354,15 +377,24 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     const fingers = [8, 12, 16, 20].map(tip => {
       const alignment = bend(tip - 3, tip - 2, tip);
       const extension = (span(0, tip) - span(0, tip - 2)) / palm;
+      // Seen palm-first, the index tip can be foreshortened behind its
+      // knuckle. A finger that doubles back to its own base is still curled.
+      const curled = alignment < -0.30 && extension < -0.10 &&
+        span(tip, tip - 3) < 0.58 * palm;
       return {
         straight: alignment > 0.48 && extension > 0.17 && reach(tip) > 0.84,
-        folded: reach(tip) < 0.84 && (extension < 0.08 || alignment < 0.15)
+        folded: curled || (reach(tip) < 0.84 && (extension < 0.08 || alignment < 0.15))
       };
     });
     const folded = fingers.filter(f => f.folded).length;
     const straight = fingers.filter(f => f.straight).length;
     const thumbSpread = span(4, 5) / palm > 0.46 && reach(4) > 0.64 && bend(2, 3, 4) > 0.32;
-    const fist = fingers[0].folded && folded >= 3 && !straight && !thumbSpread;
+    // A thumb resting on a bent index or middle knuckle can look straight
+    // and far from the palm centre. A raised thumb stays clear of both.
+    const thumbResting = Math.min(span(4, 6), span(4, 10)) < 0.44 * palm &&
+      Math.min(span(4, 5), span(4, 9)) < 0.80 * palm;
+    const closed = fingers[0].folded && folded >= 3 && !straight;
+    const fist = closed && (!thumbSpread || thumbResting);
 
     // A thumb laid across a curled index is common in a fist. Proximity alone
     // is insufficient. Their contact must lead the palm, either towards the
@@ -564,7 +596,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     return read;
   }
 
-  window.createHands = ({ video, onStatus, onGesture = () => {}, onProgress = () => {} }) => {
+  window.createHands = ({ video, resumeTarget = video, onStatus, onGesture = () => {}, onProgress = () => {} }) => {
     let generation = 0, state = 'off', description = '', active = false;
     let stream = null, detector = null, frameId = 0, timeout = 0;
     let cancelWait, replay;
@@ -584,7 +616,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       clearTimeout(timeout);
       cancelWait?.();
       cancelWait = null;
-      if (replay) video.removeEventListener?.('click', replay);
+      if (replay) resumeTarget.removeEventListener?.('click', replay);
       replay = null;
       if (stream) stream.getTracks().forEach(track => track.stop());
       stream = null;
@@ -663,10 +695,10 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
           if (!current()) return;
           try { await video.play(); }
           catch (_) {
-            if (current() && !ready() && phase === 'preview') status('loading', '请轻点摄像头小窗继续');
+            if (current() && !ready() && phase === 'preview') status('loading', '请轻点圣诞兔继续');
           }
         };
-        video.addEventListener?.('click', replay);
+        resumeTarget.addEventListener?.('click', replay);
         replay();
         if (!ready()) {
           const began = performance.now();
@@ -676,7 +708,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
               if (!current() || ready()) return resolve();
               const elapsed = performance.now() - began;
               if (elapsed > 12000) return fail('摄像头画面未启动，请重新开启手势');
-              if (elapsed > 1800) status('loading', '请轻点摄像头小窗继续');
+              if (elapsed > 1800) status('loading', '请轻点圣诞兔继续');
               timeout = setTimeout(check, 80);
             }
             check();
@@ -712,7 +744,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
               if (now - lastUpdate > 1600 && !stalled) {
                 stalled = true;
                 tracking.reset();
-                status('searching', '画面暂停，请轻点摄像头小窗');
+                status('searching', '画面暂停，请轻点圣诞兔');
                 replay();
               }
             } else {
@@ -3321,7 +3353,7 @@ window.Keepsake=Object.freeze({seal,open,qr});
 'use strict';
 const $=id=>document.getElementById(id),scene=window.treeScene;
 const song=$('song'),music=$('music'),screen=$('screen'),album=$('album'),camera=$('camera'),hint=$('hint'),burst=$('burst');
-let camOn=false,timer,normalHint,started=false;
+let camOn=false,timer,normalHint;
 function say(msg){
   clearTimeout(timer);$('toast').textContent=msg;$('toast').classList.add('show');
   timer=setTimeout(()=>$('toast').classList.remove('show'),3400);
@@ -3334,20 +3366,40 @@ function instructions(){
 }
 instructions();
 addEventListener('resize',instructions);
+// Give a browser that requires user activation a fresh play() in the input
+// event itself. A manual pause always takes precedence over later events.
+let wantsMusic=true, playRequest=0;
 function setMusic(){
   const label=(song.paused?'播放':'暂停')+'《平安夜》';
   music.setAttribute('aria-pressed',String(!song.paused));music.title=label;music.setAttribute('aria-label',label);
+  music.classList.toggle('waiting',wantsMusic&&song.paused);
 }
+async function play(explicit=false){
+  if(!wantsMusic||!song.paused||document.hidden)return;
+  const request=++playRequest;
+  try{
+    await song.play();
+  }catch(error){
+    if(explicit&&request===playRequest&&wantsMusic&&song.paused)
+      say(error?.name==='NotAllowedError'?'请再点一次音符开启音乐':'音乐暂时无法播放，请稍后重试');
+  }
+  if(request===playRequest)setMusic();
+}
+song.volume=.82;
 song.addEventListener('playing',setMusic);
 song.addEventListener('pause',setMusic);
-function play(){
-  started=true;
-  song.volume=.82;
-  song.play().then(setMusic).catch(()=>{setMusic();say('请轻点音符播放《平安夜》')});
-}
-music.onclick=()=>{if(song.paused){play();say('正在播放《平安夜》')}else{song.pause();setMusic()}};
-function begin(){if(!started)play()}
-document.addEventListener('click',e=>{if(!music.contains(e.target))begin()},true);
+music.onclick=()=>{
+  if(song.paused){wantsMusic=true;play(true)}
+  else{wantsMusic=false;++playRequest;song.autoplay=false;song.pause();setMusic()}
+};
+function begin(e){if(wantsMusic&&song.paused&&!music.contains(e.target))play()}
+for(const type of ['pointerup','touchend','click','keydown'])
+  document.addEventListener(type,begin,{capture:true,passive:true});
+document.addEventListener('WeixinJSBridgeReady',()=>play());
+addEventListener('pageshow',()=>play());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});
+setMusic();
+play();
 function zoomBy(m){
   if(Number.isFinite(m))scene.zoom=Math.min(2.7,Math.max(.56,scene.zoom*m));
   document.body.classList.toggle('closeup',scene.zoom>1.095);
@@ -3386,7 +3438,7 @@ for(const modal of menus){
   };
 }
 $('guideOk').onclick=()=>guide.close();
-hint.onclick=()=>{if(camOn)info('把一只手完整放进小窗，保持手势，等金色进度条走满。摄像头画面只在本机处理。')};
+hint.onclick=()=>{if(camOn)info('对着前置镜头举起一只手，保持手势，等兔兔的金色光圈亮满。小窗只显示圣诞兔，画面仅在本机处理。')};
 scene.selectPhoto=el=>{
   if(scene.focus)scene.focus.classList.remove('infront');
   scene.focus=el;
@@ -3395,22 +3447,38 @@ scene.selectPhoto=el=>{
   $('exitPhoto').hidden=!el;
 };
 $('exitPhoto').onclick=shade.onclick=()=>scene.selectPhoto(null);
-const hands=window.createHands({video:$('cam'),
+// Only the preloaded bunny sprite can be drawn into the visible globe.
+// Camera frames stay in the detector's separate, detached input canvas.
+const globe=$('snowGlobe'),sprite=$('rabbits'),flag=$('camFlag');
+function portrait(){
+  if(!sprite.naturalWidth)return;
+  const tile=$('bunnyAvatar'),ctx=tile.getContext('2d');
+  ctx.clearRect(0,0,tile.width,tile.height);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(sprite,0,0,866,866,0,0,tile.width,tile.height);
+}
+if(sprite.complete)portrait();else sprite.addEventListener('load',portrait,{once:true});
+function indicate(pose,count,text){
+  globe.setAttribute('data-pose',pose||'');
+  globe.classList.toggle('ready',!!pose&&count===6);
+  $('camMeter').style.strokeDashoffset=String(302.85*(1-(pose?count:0)/6));
+  flag.textContent=text;
+}
+const hands=window.createHands({video:$('cam'),resumeTarget:globe,
   onProgress(pose,count){
     if(!camOn)return;
-    $('camFlag').textContent=pose?({open:'张掌',pinch:'捏合',fist:'握拳'}[pose]+' '+count+'/6'):count?'已找到手':'寻找手掌';
-    $('camMeter').style.transform='scaleX('+(pose?count/6:0)+')';
+    indicate(pose,count,pose?({open:'张掌',pinch:'捏合',fist:'握拳'}[pose]+' '+count+'/6'):count?'看到手啦':'寻找手掌');
   },
   onGesture(pose){
     if(menu())return;
     if(pose==='fist'||pose==='open'){
       scatter(pose==='open');
-      $('camFlag').textContent=pose==='open'?'五指张开':'握拳';
+      flag.textContent=pose==='open'?'张掌散开':'握拳聚合';
     }
     if(pose==='pinch'){
       const selected=scene.nearest();
-      if(selected){scene.selectPhoto(selected);$('camFlag').textContent='捏合'}
-      else say('先点「挂上照片」选一张喜欢的照片');
+      if(selected){scene.selectPhoto(selected);flag.textContent='捏合看照片'}
+      else{flag.textContent='捏合';say('先点「挂上照片」选一张喜欢的照片')}
     }
   },
   onStatus(kind,msg){
@@ -3423,8 +3491,7 @@ const hands=window.createHands({video:$('cam'),
     camera.title=camOn?'关闭摄像头':'开启前置摄像头，画面仅在本机处理';
     $('camBox').hidden=!camOn;
     if(camOn){
-      $('camFlag').textContent=kind==='tracking'?'已找到手':kind==='searching'?'寻找手掌':msg.match(/\d+%/)?.[0]||'准备中';
-      if(kind!=='tracking')$('camMeter').style.transform='scaleX(0)';
+      indicate(null,0,msg.includes('轻点')?'点我继续':kind==='tracking'?'看到手啦':kind==='searching'?'寻找手掌':msg.match(/\d+%/)?.[0]||'准备中');
       hint.textContent=msg;
     }else{
       hint.innerHTML=normalHint;
@@ -3493,7 +3560,7 @@ world.onpointerup=e=>{
     if(lastTap&&e.timeStamp-lastTap.time<360&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<32){reset();lastTap=null}
     else lastTap={time:e.timeStamp,x:e.clientX,y:e.clientY};
   }
-  begin();end(e);
+  end(e);
 };
 world.onpointercancel=e=>{moved=true;end(e)};
 world.onlostpointercapture=end;
