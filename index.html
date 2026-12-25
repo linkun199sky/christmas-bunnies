@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100709">
-<meta name="application-name" content="垂耳兔的圣诞夜 · 星光礼车">
+<meta name="application-name" content="兔兔圣诞快乐">
 <meta name="description" content="三只垂耳兔陪你过圣诞。张开五指，圣诞树化成星海。握拳，星光又聚成一棵树。">
-<meta property="og:title" content="送你一棵会变魔法的圣诞树">
+<meta property="og:title" content="兔兔圣诞快乐 · Merry Christmas">
 <meta property="og:description" content="三只垂耳兔在雪地里等你，一起点亮圣诞树。">
 <meta name="referrer" content="no-referrer">
-<title>垂耳兔的圣诞夜 · Merry Christmas</title>
+<title>兔兔圣诞快乐 · Merry Christmas</title>
 <link rel="preload" href="GreatVibes.ttf" as="font" type="font/ttf" crossorigin>
 <style>
 @font-face{font-family:Noel;src:url("GreatVibes.ttf") format("truetype");font-display:swap}
@@ -20,6 +20,7 @@ body,button{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-seri
 #world,canvas,#touch{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #world{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#43191b75,transparent 50%),radial-gradient(ellipse at 50% 42%,#2c1316 0%,#180b0e 37%,#0b060a 77%,#080508)}
 #touch{cursor:grab;outline:none}
+#flight{pointer-events:none;z-index:55}
 #touch:active{cursor:grabbing}
 #touch:focus-visible{box-shadow:inset 0 0 0 1px #ffd28c}
 header,footer{position:absolute;inset-inline:0;text-align:center;pointer-events:none}
@@ -27,6 +28,8 @@ header{top:calc(var(--top) + 3px);filter:drop-shadow(0 1px 8px #150609)}
 h1{font:normal clamp(47px,min(9.4svh,12.3vw),104px)/1.04 Noel,"Palatino Linotype",serif;margin:0;white-space:nowrap}
 h1 span,#greeting{background:linear-gradient(178deg,#ffe9af 5%,#ffedbc 38%,#ffd488 60%,#ecac57 93%);background-clip:text;-webkit-background-clip:text;color:transparent;padding:.1em .28em;filter:drop-shadow(0 0 12px #ffbb534d)}
 #subtitle{font:400 clamp(.85rem,1.78vh,1.125rem)/1.5 "Songti SC","STSong",SimSun,serif;letter-spacing:.41em;display:flex;align-items:center;justify-content:center;gap:1.3em;text-shadow:0 1px 6px #000;color:#f5ce94;margin-top:.14em;padding-left:.4em}
+#credit{margin-top:4px;font:italic 13px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.12em;color:#e4bf8d;text-shadow:0 1px 5px #140509}
+@media(max-width:660px),(max-height:590px){#credit{font-size:12px;margin-top:3px}}
 #subtitle i{width:clamp(31px,4vw,63px);position:relative;height:1px;background:linear-gradient(to right,transparent,#e7b86a)}
 #subtitle i:last-child{transform:rotate(180deg)}
 #subtitle i:after{content:"";position:absolute;right:-7px;top:-3px;width:7px;height:7px;background:#ffda96;clip-path:polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,38% 65%,0 50%,38% 35%)}
@@ -101,7 +104,7 @@ footer{right:var(--edge);left:auto;bottom:var(--bottom)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.memory{width:256px;height:256px;box-shadow:0 7px 20px #140802ac,0 0 36px #ffc04a52,inset 0 0 1px 2px #fff2bb}
+.memory{width:256px;height:calc(256px / var(--ratio,1));box-shadow:0 7px 20px #140802ac,0 0 36px #ffc04a52,inset 0 0 1px 2px #fff2bb}
 .memory img{box-shadow:0 0 2px 2.5px #774121}
 .memory:after{border-width:2px}
 @media(max-width:340px){:root{--edge:8px}.round,#music[aria-pressed="true"]{width:35px;height:35px}nav button{padding:0 7px;font-size:.775rem;gap:3px}nav{gap:4px}}
@@ -121,7 +124,7 @@ body.closeup footer{isolation:isolate}
 .focused .memory.infront{cursor:zoom-out}
 .memory.infront img{object-fit:contain;background:#21151a}
 .memory{cursor:zoom-in}
-#exitPhoto{top:calc(50% - min(41.25vw,30vh,298px) - 22px);right:calc(50% - min(41.25vw,30vh,298px) - 13px);width:40px;height:40px;z-index:119}
+#exitPhoto{--w:min(82.5vw,calc(60vh * var(--photo-ratio,1)),595px);top:calc(50% - .5 * var(--w) / var(--photo-ratio,1) - 20px);right:calc(50% - .5 * var(--w) - 15px);width:40px;height:40px;z-index:119}
 body.focused #world{z-index:4}
 body.focused footer{z-index:5}
 body.focused #camBox{opacity:0;pointer-events:none}
@@ -144,11 +147,19 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 .main-btn{width:100%;font-size:16px;height:47px;gap:7px;letter-spacing:.06em;background:linear-gradient(116deg,#fff1c9,#f6cd8c 72%,#f7c479);border-radius:28px;color:#421d0d;font-weight:550}
 .main-btn:disabled{filter:saturate(.4);opacity:.62}
 .text-btn{border-radius:19px;font-size:15px;min-height:38px;padding-inline:20px;margin-top:9px;color:var(--cream)}
-#strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-height:36vh;overflow:auto;padding:6px 5px 7px;margin:0 auto 16px}
+#album{width:min(91vw,414px)}
+#albumNote{margin:0 0 15px;font-size:14px;color:#edcfaa}
+#strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-height:56vh;max-height:56dvh;overflow:auto;padding:4px;margin:auto;width:min(100%,40vh)}
 #strip:empty{display:none}
-#strip .tile{position:relative;aspect-ratio:1;isolation:isolate}
-#strip .tile button:first-child,#strip img{width:100%;height:100%;position:absolute;inset:0;display:block;object-fit:cover;border-radius:9px}
-#strip .remove{position:absolute;top:-5px;right:-5px;width:26px;height:26px;background:#251316e6;border:1px solid #ffdfa391;border-radius:50%;font-size:13px}
+#strip .tile{border-radius:10px;padding:3px;overflow:hidden;background:linear-gradient(140deg,#fff3be,#bb7136 35%,#ffda86 73%,#9a5729);box-shadow:0 4px 10px #0501056b;aspect-ratio:3/4}
+#strip img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px;background:#271415}
+#strip .tile:active{transform:scale(.975)}
+@media (max-height:545px) and (orientation:landscape){
+ #album{width:min(90vw,660px);padding:14px 20px 10px}
+ #strip{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,138vh);max-height:48vh;gap:7px}
+ #album h2,#albumNote{margin-bottom:4px}
+ #done{margin-top:4px}
+}
 #qr{width:min(47vw,200px);border-radius:12px;display:block;margin:16px auto;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
 #copybox{display:block;width:100%;border:1px solid #ccab8270;color:#ffedc6;background:#210f14;border-radius:8px;margin-top:11px;padding:12px;font-size:16px;user-select:text;-webkit-user-select:text}
 #guide dl{display:grid;grid-template-columns:auto 1fr;text-align:left;gap:0 14px;font-size:15px;line-height:2.5;margin:5px 0 10px}
@@ -169,33 +180,10 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
  dialog{max-height:92vh}
 }
 @media(max-height:630px){.focused footer{opacity:0;visibility:hidden}}
-/* Share sheet */
 #sharePanel{padding:26px 22px 20px}
-#sharePanel a{text-decoration:none;display:flex;align-items:center;justify-content:center}
-#sharePanel button.main-btn{min-height:46px}
-#sharePanel button.text-btn,#album button.text-btn{font-size:14px;padding:0 12px}
-#sharePanel .fine{margin:12px 0 17px;text-align:left;font-size:13px}
-#sharePanel .main-btn:disabled{color:#ead7c8a8;border:1px solid #ffce8529;background:#f4bb7715;cursor:not-allowed}
-.pickBar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 7px;color:#e6cdb5;font-size:14px}
-#pickAll{min-height:38px;padding-left:12px;font-size:14px;color:#ffdd95}
-#pickPhotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;max-height:36dvh;overscroll-behavior:contain;padding:3px}
-#pickPhotos button{position:relative;aspect-ratio:1;isolation:isolate;overflow:hidden;border-radius:11px;background:#f4bb770c}
-#pickPhotos button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.68}
-#pickPhotos button:after{content:'';position:absolute;top:6px;right:6px;font-weight:800;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#24111485;border:1.5px solid #fff8ef;color:#411811}
-#pickPhotos button[aria-pressed="true"]{box-shadow:0 0 0 2px #ffda94}
-#pickPhotos button[aria-pressed="true"] img{opacity:1}
-#pickPhotos button[aria-pressed="true"]:after{content:'✓';background:#ffdc92;border-color:#fff1c3}
-#chooseShare{gap:6px}#chooseShare svg{width:17px}
-#contactSheet{display:flex;justify-content:center;padding:12px 3px}
-#contactSheet img{width:25%;max-width:78px;aspect-ratio:1;object-fit:cover;border:3px solid #ffe5b2;border-radius:8px;transform:rotate(-6deg);box-shadow:0 5px 12px #1006098c}
-#contactSheet img:nth-child(even){transform:translate(-3px,4px) rotate(7deg)}
-#contactSheet:empty{display:none}
-#sentNote,#sendState{font-size:14px;color:#efd8bd}
-#progressPanel .main-btn{margin-top:11px}
-#progressPanel #fileSave,#progressPanel #uploadWeb{background:#ffd39210;border:1px solid #ffe1a959;color:#ffe5b2}
-#progressPanel #uploadWeb:after{content:' ↗';margin-left:8px}
+#sentNote{font-size:14px;color:#efd8bd}
 #qr{width:min(55vw,222px);box-shadow:0 5px 20px #160a11}
-@media (max-height:580px){#pickPhotos{max-height:33vh}#pickPhotos{grid-template-columns:repeat(4,minmax(0,1fr))}#qr{width:min(38vh,190px)}}
+@media(max-height:580px){#qr{width:min(38vh,190px)}}
 #voyage{position:absolute;top:calc(var(--top) + 57px);left:var(--edge);font-size:13px;letter-spacing:.07em;padding:0 13px;height:39px;gap:6px}
 #voyage svg{width:17px;height:17px}
 #resetView:not([hidden])+#voyage,body.camera #voyage,body.immersive #voyage{display:none}
@@ -226,11 +214,11 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 #retryCam:not([hidden])+#guideOk{background:none;color:#f5d5ab;font-size:15px}
 @media(max-width:660px){
  #voyage{top:calc(var(--top) + 52px);padding:0 10px;height:36px;font-size:12px;gap:3px}
- #camBox{top:calc(var(--top) + 85px);width:clamp(76px,22vw,102px);right:var(--edge)}
+ #camBox{top:calc(var(--top) + 96px);width:clamp(76px,22vw,102px);right:var(--edge)}
 }
 @media(max-height:545px) and (orientation:landscape){
  #voyage{bottom:var(--bottom);top:auto;left:calc(var(--edge) + 56px);font-size:12px;height:39px}
- #camBox{top:31%;width:clamp(72px,20vh,96px);right:auto;left:var(--edge)}
+ #camBox{top:max(94px,31%);width:clamp(72px,20vh,96px);right:auto;left:var(--edge)}
 }
 
 </style>
@@ -247,7 +235,6 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol id="pictures" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></symbol>
-<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
 <symbol id="skip" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Z M19 5v14"/></symbol>
 <symbol id="replay" viewBox="0 0 24 24"><path d="M3.5 10A8.6 8.6 0 1 1 4.8 17M3.5 4v6H9m1.5-1 4.5 3-4.5 3Z"/></symbol>
 </svg>
@@ -256,13 +243,15 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="lights" aria-hidden="true"></canvas>
 <canvas id="toys" aria-hidden="true"></canvas>
+<canvas id="flight" aria-hidden="true" width="1" height="1" hidden></canvas>
 <div id="touch" tabindex="0" role="application" aria-label="拖动旋转，双指或滚轮缩放。键盘方向键旋转和缩放，空格散开粒子。"></div>
 <div id="shade"></div>
 <button class="glass round" id="exitPhoto" aria-label="收起照片" hidden><svg><use href="#close"/></svg></button>
 </main>
 <header>
 <h1><span>Merry Christmas</span></h1>
-<div id="subtitle"><i></i>垂耳兔的圣诞夜<i></i></div>
+<div id="subtitle"><i></i>兔兔圣诞快乐<i></i></div>
+<div id="credit" lang="en">powered by GLS</div>
 </header>
 <button class="glass round" id="music" aria-pressed="false" title="播放《平安夜》" aria-label="播放《平安夜》"><svg><use href="#notes"/></svg><b class="wave"><i></i><i></i><i></i></b></button>
 <audio id="song" autoplay loop preload="auto" playsinline webkit-playsinline src="silent-night.mp3"></audio>
@@ -290,56 +279,33 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <nav aria-label="圣诞树控制">
 <button class="glass" id="burst" aria-pressed="false"><svg><use href="#dust"/></svg><span>星光散开</span></button>
 <button id="camera" aria-pressed="false" title="开启前置摄像头，画面仅在本机处理"><svg><use href="#hand"/></svg><span>开启手势</span></button>
-<button class="glass" id="photos"><svg><use href="#pictures"/></svg><span>挂上照片</span></button>
+<button class="glass" id="photos" hidden><svg><use href="#pictures"/></svg><span>查看照片</span></button>
 </nav>
 </footer>
 <div id="toast" role="status"></div>
 <dialog id="album" aria-labelledby="album-title">
 <button class="glass round dismiss" aria-label="关闭相册"><svg><use href="#close"/></svg></button>
-<h2 id="album-title">挂上照片</h2>
-<p id="albumNote">选好照片就能在树上预览。只有在分享时勾选的照片才会随链接送出。</p>
+<h2 id="album-title">圣诞相册</h2>
+<p id="albumNote" aria-live="polite">正在打开照片…</p>
 <div id="strip"></div>
-<input type="file" id="choose" accept="image/*" multiple hidden>
-<button class="main-btn" id="add"><svg><use href="#plus"/></svg><span>从相册选择</span></button>
-<p class="fine" id="progress" aria-live="polite">最多可挂 12 张</p>
-<button id="chooseShare" class="text-btn with-icon" hidden><svg><use href="#share"/></svg>挑选分享照片</button>
-<button id="done" class="text-btn" hidden>回到圣诞树</button>
+<button class="main-btn" id="retryAlbum" hidden>重新加载照片</button>
+<button id="done" class="text-btn">回到圣诞树</button>
 </dialog>
 <dialog id="sharePanel" aria-labelledby="share-title">
 <button class="glass round dismiss" aria-label="关闭分享"><svg><use href="#close"/></svg></button>
 <h2 id="share-title">分享圣诞树</h2>
-<div id="pickPanel" hidden>
-<div class="pickBar"><span id="pickCount" aria-live="polite"></span><button id="pickAll">全选</button></div>
-<div id="pickPhotos" role="group" aria-label="勾选要分享的照片"></div>
-<p class="fine" id="shareNote">只发布勾选的照片。照片会在本机加密后存到 GitHub，拿到完整链接或二维码的人都能查看。更改本机相册不影响已发出的链接。</p>
-<button id="makeGift" class="main-btn">生成照片链接</button>
-<button id="saveGift" class="text-btn" hidden>保存带照片的网页</button>
-<button id="plain" class="text-btn">只分享圣诞树</button>
-</div>
-<div id="progressPanel" hidden>
-<div id="contactSheet"></div>
-<p id="sendState" role="status" aria-live="polite"></p>
-<a id="fileSave" class="main-btn" hidden>保存加密照片包</a>
-<a id="uploadWeb" class="main-btn" target="_blank" rel="noopener noreferrer" hidden>去 GitHub 上传</a>
-<button id="checkGift" class="main-btn" hidden>检查发布状态</button>
-<button id="backPick" class="text-btn">重新选择</button>
-</div>
-<div id="sentPanel" hidden>
-<img src="invite.png" id="qr" alt="扫码打开垂耳兔的圣诞夜">
+<img src="invite.png" id="qr" alt="扫码打开兔兔圣诞快乐">
 <p id="sentNote"></p>
 <button class="main-btn" id="copy">复制链接</button>
 <input id="copybox" aria-label="分享地址" readonly hidden>
 <button class="text-btn" id="native" hidden>系统分享</button>
-<button id="changeGift" class="text-btn">换一组照片</button>
-<button id="goPhotos" class="text-btn">挂上照片再分享</button>
-</div>
 </dialog>
 <dialog id="guide" aria-labelledby="guide-title">
 <button class="glass round dismiss" aria-label="关闭说明"><svg><use href="#close"/></svg></button>
 <h2 id="guide-title">手势玩法</h2>
 <p id="cameraNotice"></p>
-<dl><dt>张开五指</dt><dd>散成星海</dd><dt>握拳</dt><dd>聚成圣诞树</dd><dt>拇指和食指捏合</dt><dd>放大最近的照片</dd></dl>
-<p class="fine">每个手势稍停片刻，间隔 1.1 秒再换动作。旋转和缩放可以直接在屏幕上操作。</p>
+<dl><dt>张开五指</dt><dd>散成星海</dd><dt>握拳</dt><dd>聚成圣诞树</dd></dl>
+<p class="fine">每个手势稍停片刻，间隔 1.1 秒再换动作。在屏幕上拖动旋转，双指缩放。轻点照片即可放大。</p>
 <button class="main-btn" id="retryCam" hidden>重新开启手势</button>
 <button class="main-btn" id="guideOk">知道了</button>
 </dialog>
@@ -396,22 +362,9 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     const closed = fingers[0].folded && folded >= 3 && !straight;
     const fist = closed && (!thumbSpread || thumbResting);
 
-    // A thumb laid across a curled index is common in a fist. Proximity alone
-    // is insufficient. Their contact must lead the palm, either towards the
-    // fingers along the hand's own axis or out towards the camera in depth.
-    const contact = sub(mean(p[4], p[8]), center);
-    const axis = sub(knuckles, wrist);
-    const forward = dot(contact, axis) / (palm * Math.max(1, length(axis)));
-    const inFront = forward > 0.42 || -contact[2] / palm > 0.5;
-    // Depth estimates can diverge where the fingertips occlude each other.
-    // Allow a small extra depth margin only for a tight projected contact
-    // with other fingers extended, never for a closed fist.
-    const gap = span(4, 8) / palm;
-    const touching = gap < 0.30 || (straight >= 2 && gap < 0.37 &&
-      Math.hypot(p[4][0] - p[8][0], p[4][1] - p[8][1]) < 0.18 * palm);
-    const pinch = touching && inFront && length(contact) > 0.57 * palm &&
-      !(fingers[0].folded && folded >= 3) && (straight > 0 || reach(8) > 0.74);
-    const pose = fist ? 'fist' : pinch ? 'pinch' : straight === 4 && thumbSpread ? 'open' : null;
+    // Only two camera gestures. Keep the thumb clear of the index for an open hand.
+    const open = straight === 4 && thumbSpread && span(4, 8) > 0.40 * palm;
+    const pose = fist ? 'fist' : open ? 'open' : null;
     return { pose };
   }
 
@@ -454,7 +407,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       t.candidate = pose;
       if (!t.stable && t.hits >= FRAMES) {
         t.stable = true;
-        status('tracking', '握拳聚合 · 张手散开 · 捏合看照片');
+        status('tracking', '握拳聚合 · 张手散开');
       }
       progress(pose, t.frames);
       if (t.frames < FRAMES) return;
@@ -1086,6 +1039,7 @@ const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const between=(a,b)=>a+(b-a)*rnd(),pick=l=>l[Math.floor(rnd()*l.length)],noise=()=>rnd()+rnd()+rnd()-1.5;
 const $=id=>document.getElementById(id), C=$('lights'), F=$('toys'), B=$('snow');
 const over=F.getContext('2d'), back=B.getContext('2d');
+const flight=$('flight'), front=flight.getContext('2d');
 const bunny=window.createBunny();
 const sleigh=window.createSleigh(), sheet=$('rabbits');
 const cards=[];
@@ -1110,6 +1064,10 @@ const ramp=(a,b,t)=>{const x=limit((t-a)/(b-a),0,1);return x*x*(3-2*x)};
 let voyage=reduced?sleigh.end:0, inFlight=!reduced, treeScale=1;
 function flightMode(flag){
     inFlight=flag;
+    if(!flag){
+      flight.hidden=true;
+      flight.width=flight.height=1;
+    }
     document.body.classList.toggle('arriving',flag);
     const button=$('voyage');
     button.title=flag?'跳过开场':'重播开场';
@@ -1134,23 +1092,16 @@ const state=window.treeScene={rotation:0,zoom:1,scatter:false,hold:false,layout:
        const n=elements.length;
        for(let i=0;i<n;i++){
          const row=i%4,side=(row%2===0?-1:1);
-         const alpha=side*[.65,.59,1.07,1.01][row]+Math.floor(i/4)*2.0944;
-         const y=[.335,.50,.64,.728][row],r=rad(y)+.028;
+         const alpha=side*[.72,.68,.91,.92][row]+Math.floor(i/4)*2.0944;
+         const y=[.300,.401,.568,.627][row],r=rad(y)+.028;
          const phi=TAU*i/max(2,n)-.83;
+         const birth=sleigh.start+pathPhase(r*sin(alpha),y-.54,r*cos(alpha))*sleigh.climb+.32;
+         const ratio=Number(elements[i].style.getPropertyValue('--ratio'))||1;
          cards.push({el:elements[i],focus:new Spring(0,12,.82),appear:new Spring(0,11,.9),
-            a:alpha, r, y:y-.54,side,depth:0,visible:true,
-            star:n<=2?[side*.354,side*.215,.36]:[.72*cos(phi),.41*sin(phi),.5*sin(phi*2+.4)]});
+            a:alpha, r, y:y-.54,side,ratio,birth,
+            star:n===4?[side*(row<2?.455:.52),[-.265,-.225,.048,.081][row],[.07,-.11,-.08,.09][row]]:
+            n<=2?[side*.354,side*.215,.36]:[.72*cos(phi),.41*sin(phi),.5*sin(phi*2+.4)]});
        }
-    },
-    nearest(){
-       const candidates=cards.filter(p=>p.el!==state.focus);
-       if(!candidates.length)return cards[0]?.el;
-       const visible=candidates.filter(p=>p.visible);
-       const pool=visible.length?visible:candidates;
-       const z=max(...pool.map(p=>p.depth));
-       // Equal-depth neighbours are picked at random, while a clearly nearer photo always wins.
-       const front=pool.filter(p=>z-p.depth<.035);
-       return front[Math.floor(Math.random()*front.length)].el;
     }};
 const data=[],toys=[],bg=[],mist=[];
 const pine=[[.018,.105,.069],[.018,.129,.067],[.028,.15,.092],[.042,.18,.088],[.022,.085,.059],[.045,.105,.068],[.097,.17,.082]];
@@ -1557,35 +1508,34 @@ function decorate(k){
 function projectPhotos(k,dt){
     let veil=0;
     for(const card of cards){
-      const {el,r,a,y,star,side}=card;
+      const {el,r,a,y,star,side,ratio,birth}=card;
       const co=cos(R),si=sin(R),vTree=limit((cos(a+R)+.2)*2.7,0,1);
       const ox=r*sin(a),oz=r*cos(a);
       const xx=ox*(1-D)+D*star[0]*wide,zz=oz*(1-D)+D*star[2]*min(1,wide);
       const depth=zz*co-xx*si,scale=k/(1-depth*.17);
       const x=cx+(xx*co+zz*si)*scale;
       const y0=cy+(y*(1-D)+D*(star[1]+.014*sin(T*1.13+a))+.116*depth)*scale;
-      const s=scale*((cards.length>4?.152:.202)*(1-D)+D*(cards.length<=2?.33:cards.length<=5?.226:.175))*(.87+.13*vTree);
+      const s=scale*min(1,ratio)*((cards.length>4?.152:.204)*(1-D)+D*(cards.length<=2?.33:cards.length<=5?.238:.175))*(.87+.13*vTree);
       const tilt=side*.119+.025*sin(T+a)+.045*sin(R);
-      const appear=limit(card.appear.advance(1,dt),0,1)*ramp(sleigh.crown+1.87,sleigh.crown+2.66,voyage);
+      const appear=limit(card.appear.advance(1,dt),0,1)*ramp(birth,birth+.65,voyage);
       const f=card.focus.advance(Number(state.focus===el),dt);
       const alpha=limit(f,0,1);
       veil=max(veil,alpha);
-      card.depth=depth;
-      card.visible=vTree*(1-D)+D>.4&&x>0&&x<W&&y0>0&&y0<H;
       const opacity=limit((vTree*(1-D)+D)*(1-alpha)+alpha,0,1)*appear;
-      const topx=x+sin(tilt)*s*.5,topy=y0-cos(tilt)*s*.5;
+      const half=s*(.5+.5*appear)*.5/ratio;
+      const topx=x+sin(tilt)*half,topy=y0-cos(tilt)*half;
       if(opacity>.01&&alpha<.99){
         const c=over;
         c.globalAlpha=opacity*(1-alpha);c.lineWidth=1.1;c.strokeStyle='#ffe3a8cc';c.beginPath();
         c.moveTo(topx,topy);c.lineTo(topx,topy-.064*k*(1-D));c.stroke();
         draw(c,bow,topx,topy-s*.022,s*.39,s*.39,tilt,opacity*(1-alpha));
       }
-      const sz=(s*(1-f)+min(W*.825,H*.60,595)*f)*(.5+.5*appear);
+      const sz=s*(1-f)*(.5+.5*appear)+min(W*.825,H*.60*ratio,595)*f;
       const px=x+(W*.5-x)*f,py=y0+(H*.5-y0)*f;
       el.style.zIndex=alpha>.005?100+Math.round(alpha*12):String(20+Math.floor(10*depth));
       el.style.opacity=opacity;
       el.style.pointerEvents=opacity<.35?'none':'auto';
-      el.style.transform='translate3d('+(px-128)+'px,'+(py-128)+'px,0) rotate('+(tilt*(1-f))+'rad) scale('+(sz/256)+')';
+      el.style.transform='translate3d('+(px-128)+'px,'+(py-128/ratio)+'px,0) rotate('+(tilt*(1-f))+'rad) scale('+(sz/256)+')';
     }
     shade.style.opacity=veil;
     over.globalAlpha=1;
@@ -1607,8 +1557,18 @@ function tick(now){
     const k=S*Z*treeScale;
     sky(k);cloud(k);decorate(k);
     bunny.draw(over,{cx,cy,k:S,time:T,glint:starburst,glow:halo,passengers:inFlight});
-    if(inFlight)sleigh.draw(over,{cx,cy,k:S,time:voyage,sheet,glow:halo,glint:starburst,star});
     projectPhotos(k,dt);
+    if(inFlight){
+      // Keep the passengers in front of the photo frames during descent.
+      // Release this extra canvas as soon as the sleigh has landed.
+      if(flight.hidden||flight.width!==F.width||flight.height!==F.height){
+        flight.width=F.width;flight.height=F.height;
+        front.setTransform(density,0,0,density,0,0);
+        flight.hidden=false;
+      }
+      front.clearRect(0,0,W,H);
+      sleigh.draw(front,{cx,cy,k:S,time:voyage,sheet,glow:halo,glint:starburst,star});
+    }
     $('world').style.setProperty('--nebula',D.toFixed(3));
 }
 resize();
@@ -1666,35 +1626,6 @@ function checkJPEG(data) {
   fail();
 }
 // Format v1 (authenticated): version byte, count, uint32 BE lengths, JPEGs.
-async function seal(blobs){
-  requireCrypto();
-  if(!Array.isArray(blobs)||!blobs.length||blobs.length>COUNT) throw new Error('请选择 1 到 12 张照片');
-  const photos=blobs.slice();
-  let total=2+photos.length*4;
-  for(const photo of photos){
-    if(!(photo instanceof Blob)||photo.type!=='image/jpeg'||!photo.size) fail();
-    total+=photo.size;
-  }
-  if(total+OVERHEAD>LIMIT) throw new Error('照片包超过 16 MB，请少选几张照片');
-  const body=new Uint8Array(total), header=new DataView(body.buffer);
-  body[0]=1; body[1]=photos.length;
-  let offset=2+4*photos.length;
-  for(let i=0;i<photos.length;i++){
-    const data=new Uint8Array(await photos[i].arrayBuffer());
-    checkJPEG(data);
-    header.setUint32(2+4*i,data.length);
-    body.set(data,offset);offset+=data.length;
-  }
-  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-  const raw=crypto.getRandomValues(new Uint8Array(32));
-  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const payload=await crypto.subtle.encrypt(parameters(id,iv),key,body);
-  const bytes=new Uint8Array(payload.byteLength+iv.length);
-  bytes.set(iv);
-  bytes.set(new Uint8Array(payload),iv.length);
-  return {id,key:encodeKey(raw),bytes};
-}
 async function open(id,key,bytes){
   requireCrypto();
   if(bytes instanceof ArrayBuffer) bytes=new Uint8Array(bytes);
@@ -3216,7 +3147,7 @@ var qrcode = function() {
   };
   return qrcode;
 }();
-window.Keepsake=Object.freeze({seal,open,qr});
+window.Keepsake=Object.freeze({open,qr});
 })();
 
 </script>
@@ -3224,127 +3155,64 @@ window.Keepsake=Object.freeze({seal,open,qr});
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), scene=window.treeScene;
-  const tray=$('strip'), panel=$('album'), max=12;
-  const records=[];
-  const gift=!!new URL(location.href).searchParams.has('gift')||!!$('embeddedGift')?.textContent;
-  let db=null,busy=false;
-  function display(text){$('progress').textContent=text}
-  function status(){
-    $('photos').querySelector('span').textContent=gift?'查看照片':records.length?'我的照片':'挂上照片';
-    $('done').hidden=!records.length;
-    $('chooseShare').hidden=!records.length || gift || busy;
-    $('add').hidden=gift;
-    if(gift){
-      $('album-title').textContent='送给你的照片';
-      $('albumNote').textContent='轻点照片放大，或在圣诞树上拖动、旋转，找找其他照片。';
-      display(records.length?'共 '+records.length+' 张照片':'正在拆开礼物…');
-      return;
-    }
-    $('add').disabled=busy||records.length>=max;
-    display(records.length?'已挂上 '+records.length+' / '+max+' 张，点照片可放大':'最多可挂 12 张');
-  }
-  function save(){
-    if(!db){display('照片仅在当前页面保留');return}
+  const panel=$('album'), tray=$('strip'), photos=$('photos'), note=$('albumNote');
+  const retry=$('retryAlbum');
+  let busy=false, loaded=false;
+  async function receive(read){
+    if(loaded||busy)return;
+    busy=true;
+    photos.hidden=false;
+    retry.hidden=true;
+    note.textContent='正在打开照片…';
+    const urls=[];
     try{
-      const tx=db.transaction('library','readwrite');
-      tx.objectStore('library').put(records.map(r=>r.blob),'photos');
-      tx.onabort=tx.onerror=()=>display('本机存储不足，照片改动可能无法保留');
-    }catch{display('浏览器限制了本机存储，照片改动可能无法保留')}
-  }
-  function addCard(blob){
-    const url=URL.createObjectURL(blob);
-    const el=document.createElement('button'),image=new Image();
-    image.draggable=false;image.src=url;image.alt='圣诞照片';
-    el.className='memory';el.append(image);
-    el.onclick=e=>{if(!e.detail||!scene.isDragging())scene.selectPhoto(scene.focus===el?null:el)};
-    $('world').append(el);
-    const tile=document.createElement('div');tile.className='tile';
-    const preview=document.createElement('button'),remove=document.createElement('button');
-    preview.append(image.cloneNode());preview.onclick=()=>{panel.close();scene.selectPhoto(el)};
-    remove.innerHTML='<svg><use href="#close"/></svg>';remove.className='remove';
-    tile.append(preview,remove);tray.append(tile);
-    const item={url,el,blob,tile};
-    remove.hidden=gift;
-    records.push(item);
-    remove.onclick=()=>{
-      if(busy||gift)return;
-      const idx=records.indexOf(item);
-      if(idx<0)return;
-      URL.revokeObjectURL(url);
-      el.remove();tile.remove();records.splice(idx,1);refresh();save();
-    };
-  }
-  function refresh(){
-    scene.selectPhoto(null);
-    records.forEach(({el,tile},i)=>{
-      el.setAttribute('aria-label','查看第 '+(i+1)+' 张照片');
-      tile.firstChild.setAttribute('aria-label','放大第 '+(i+1)+' 张照片');
-      tile.lastChild.setAttribute('aria-label','取下第 '+(i+1)+' 张照片');
-    });
-    scene.setPhotos(records.map(r=>r.el));status();
-  }
-  async function localCopy(file){
-    const image=new Image(), url=URL.createObjectURL(file);
-    try{
-      await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;image.src=url});
-      if(!image.naturalWidth||!image.naturalHeight)throw Error();
-      const scale=Math.min(1,1280/Math.max(image.naturalWidth,image.naturalHeight));
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
-      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-      const c=canvas.getContext('2d');
-      c.fillStyle='#21151a';c.fillRect(0,0,canvas.width,canvas.height);
-      c.drawImage(image,0,0,canvas.width,canvas.height);
-      return await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(),'image/jpeg',.88));
-    }finally{URL.revokeObjectURL(url)}
-  }
-  async function restore(){
-    try{
-      db=await new Promise((ok,no)=>{
-        const request=indexedDB.open('noel-lop-album',1);
-        request.onupgradeneeded=()=>request.result.createObjectStore('library');
-        request.onsuccess=()=>ok(request.result);
-        request.onblocked=request.onerror=no;
+      const blobs=await read();
+      if(!blobs.length)throw Error('未找到照片。');
+      const images=await Promise.all(blobs.map((blob,index)=>{
+        const url=URL.createObjectURL(blob);
+        urls.push(url);
+        const img=new Image();
+        img.draggable=false;
+        img.alt='第 '+(index+1)+' 张圣诞照片';
+        return new Promise((yes,no)=>{
+          img.onload=()=>yes(img);
+          img.onerror=()=>no(Error('照片未能打开，请重试。'));
+          img.src=url;
+        });
+      }));
+      const cards=images.map((image,i)=>{
+        const card=document.createElement('button');
+        card.className='memory';
+        const aspect=image.naturalWidth/image.naturalHeight;
+        card.style.setProperty('--ratio',String(Math.min(1.8,Math.max(.54,aspect))));
+        card.setAttribute('aria-label','放大第 '+(i+1)+' 张照片');
+        card.append(image);
+        card.onclick=e=>{
+          if(!e.detail||!scene.isDragging())scene.selectPhoto(scene.focus===card?null:card);
+        };
+        const tile=document.createElement('button');
+        tile.className='tile';
+        tile.append(image.cloneNode());
+        tile.onclick=()=>{panel.close();scene.skip();scene.selectPhoto(card)};
+        tray.append(tile);
+        return card;
       });
-      const store=db.transaction('library','readonly').objectStore('library');
-      const saved=await new Promise((ok,no)=>{
-        const req=store.get('photos');req.onsuccess=()=>ok(req.result||[]);req.onerror=no;
-      });
-      for(const blob of saved.slice(0,max))if(blob instanceof Blob)addCard(blob);
-      refresh();
-    }catch{db=null}
+      $('world').append(...cards);
+      scene.setPhotos(cards);
+      loaded=true;
+      note.textContent='共 '+cards.length+' 张，轻点照片放大';
+    }catch(e){
+      urls.forEach(u=>URL.revokeObjectURL(u));
+      tray.replaceChildren();
+      note.textContent=e.message||'照片加载失败，请重试。';
+      retry.hidden=false;
+      retry.onclick=()=>receive(read);
+      if(!panel.open)scene.notice('暂时未能打开相册，轻点「查看照片」重试');
+    }finally{busy=false}
   }
-  $('add').onclick=()=>$('choose').click();
-  const ready=gift?Promise.resolve():restore();
-  if(gift)status();
-  window.treeAlbum={gift,ready,items:()=>records.slice(),busy:()=>busy,
-    receive(blobs){
-      if(!gift||records.length||!blobs.length||blobs.length>max)return;
-      blobs.forEach(addCard);refresh();
-    }};
-  $('choose').onchange=async e=>{
-    const files=Array.from(e.target.files);e.target.value='';
-    if(!files.length||busy||gift)return;
-    busy=true;$('add').disabled=true;
-    await ready;
-    const count=Math.min(max-records.length,files.length);
-    let success=0;
-    for(let i=0;i<count;i++){
-      display('正在准备照片 '+(i+1)+' / '+count);
-      try{addCard(await localCopy(files[i]));success++}catch{}
-    }
-    busy=false;refresh();save();
-    if(success){
-       scene.rotation=Math.round(scene.angle/(Math.PI*2))*Math.PI*2;
-       scene.hold=false;scene.zoom=1;
-       document.body.classList.remove('closeup');
-    }
-    if(success<count)display('有照片无法读取，请换用 JPG 或 PNG 格式');
-    else if(files.length>count)display('最多可挂 12 张，已保留前 12 张');
-    else if(success&&panel.open){panel.close();scene.notice('已挂上 '+success+' 张照片，轻点或捏合可放大')}
-  };
-  $('photos').onclick=()=>{scene.selectPhoto(null);panel.showModal()};
+  photos.onclick=()=>{scene.selectPhoto(null);panel.showModal()};
   $('done').onclick=()=>panel.close();
+  window.treeAlbum={receive};
 })();
 
 </script>
@@ -3442,7 +3310,10 @@ hint.onclick=()=>{if(camOn)info('对着前置镜头举起一只手，保持手�
 scene.selectPhoto=el=>{
   if(scene.focus)scene.focus.classList.remove('infront');
   scene.focus=el;
-  if(el)el.classList.add('infront');
+  if(el){
+    el.classList.add('infront');
+    $('world').style.setProperty('--photo-ratio',el.style.getPropertyValue('--ratio')||'1');
+  }
   document.body.classList.toggle('focused',!!el);
   $('exitPhoto').hidden=!el;
 };
@@ -3467,18 +3338,13 @@ function indicate(pose,count,text){
 const hands=window.createHands({video:$('cam'),resumeTarget:globe,
   onProgress(pose,count){
     if(!camOn)return;
-    indicate(pose,count,pose?({open:'张掌',pinch:'捏合',fist:'握拳'}[pose]+' '+count+'/6'):count?'看到手啦':'寻找手掌');
+    indicate(pose,count,pose?({open:'张掌',fist:'握拳'}[pose]+' '+count+'/6'):count?'看到手啦':'寻找手掌');
   },
   onGesture(pose){
     if(menu())return;
     if(pose==='fist'||pose==='open'){
       scatter(pose==='open');
       flag.textContent=pose==='open'?'张掌散开':'握拳聚合';
-    }
-    if(pose==='pinch'){
-      const selected=scene.nearest();
-      if(selected){scene.selectPhoto(selected);flag.textContent='捏合看照片'}
-      else{flag.textContent='捏合';say('先点「挂上照片」选一张喜欢的照片')}
     }
   },
   onStatus(kind,msg){
@@ -3587,261 +3453,57 @@ addEventListener('keydown',e=>{
 </script>
 <script>
 (() => {
-'use strict';
-const $=id=>document.getElementById(id), panel=$('sharePanel'), album=window.treeAlbum, scene=window.treeScene;
-const home='https://linkun199sky.github.io/christmas-bunnies/';
-const publicHost=location.origin===new URL(home).origin;
-const local=location.hostname==='127.0.0.1' && location.port==='48731' && document.querySelector('meta[name="local-publisher"]')?.content;
-const embedded=$('embeddedGift')?.textContent;
-const url=new URL(location.href);
-const guest=url.searchParams.has('gift');
-const initialQR=$('qr').getAttribute('src');
-const pendingKey='christmas-bunnies.pending.v1';
-let address='',tempURL='',picked=[],current=null,shared=null,readError='',waiting=false,sequence=0;
-let lastItems=null;
-const gid=/^[a-f0-9]{32}$/, cipher=/^[A-Za-z0-9_-]{43}$/;
-function link({id,key}){return home+'?gift='+id+'#'+key}
-function show(which,title){
-  for(const n of ['pickPanel','sentPanel','progressPanel']) $(n).hidden=n!==which;
-  $('share-title').textContent=title;
-  if(!panel.open)panel.showModal();
-  panel.scrollTop=0;
-}
-function goPhotos(){panel.close();$('photos').click()}
-function progress(msg,title='正在准备照片'){
-  show('progressPanel',title);
-  $('sendState').textContent=msg;
-  for(const n of ['fileSave','uploadWeb','checkGift','backPick']) $(n).hidden=true;
-  $('contactSheet').replaceChildren(...picked.slice(0,4).map(v=>thumb(v.url)));
-}
-function thumb(src){const img=new Image();img.alt='';img.src=src;return img}
-function ready(target,count){
-  address=target;
-  $('copybox').value='';$('copybox').hidden=true;
-  $('native').hidden=typeof navigator.share!=='function';
-  $('changeGift').hidden=album.gift||!album.items().length;
-  $('goPhotos').hidden=album.gift||!!album.items().length;
-  $('qr').src=count?Keepsake.qr(target):initialQR;
-  if(!album.gift)lastItems=album.items();
-  $('copy').textContent=count?'复制带照片的链接':'复制空树链接';
-  $('sentNote').textContent=count?'打开链接或扫描二维码，就能看到这 '+count+' 张照片。请只发给信任的人。':'这条链接只分享圣诞树，不包含任何照片。';
-  show('sentPanel',count?'把照片送给朋友':'分享圣诞树');
-}
-async function readAlbum(info,check=false){
-  if(!gid.test(info.id)||!cipher.test(info.key))throw Error('链接不完整，请复制完整链接或扫描原二维码。');
-  const where=check&&local?'/check/'+info.id:new URL('gift-'+info.id+'.bin'+(check?'?probe='+Date.now():''),publicHost?home:check?home:location.href).href;
-  const headers=check&&local?{'X-Tree-Session':local}:{};
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
-  try{
-    const response=await fetch(where,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,signal:controller.signal});
-    if(!response.ok)throw Error('暂时没有读到照片，可能还在发布中。请稍后重试。');
-    if(Number(response.headers.get('content-length'))>16777216)throw Error('相册文件过大。');
-    return await Keepsake.open(info.id,info.key,await response.arrayBuffer());
-  }finally{clearTimeout(timeout)}
-}
-async function receive(){
-  if(waiting)return;
-  waiting=true;readError='';$('progress').textContent='正在拆开礼物…';
-  const info={id:url.searchParams.get('gift')||'',key:url.hash.slice(1)};
-  try{
-    const photos=embedded?JSON.parse(embedded).slice(0,12).map(s=>new Blob([Uint8Array.from(atob(s),v=>v.charCodeAt(0))],{type:'image/jpeg'})):await readAlbum(info);
-    if(!photos.length)throw Error('没有找到照片。');
-    album.receive(photos);
-    if(guest)shared={...info,count:photos.length};
-    scene.notice('收到 '+photos.length+' 张照片，轻点照片可放大');
-  }catch(e){
-    readError=e instanceof TypeError||e.name==='AbortError'?'照片加载失败，请检查网络后重试。':e.message;
-    $('progress').textContent=readError;
-    $('done').hidden=false;$('done').textContent='重新加载照片';
-    $('done').onclick=()=>{ $('done').hidden=true; $('done').textContent='回到圣诞树'; $('done').onclick=()=>$('album').close();receive() };
-    scene.notice('暂时无法查看照片，请点「查看照片」重试');
-  }finally{waiting=false}
-}
-function pick(){
-  if(current){send();return}
-  sequence++;
-  if(tempURL){URL.revokeObjectURL(tempURL);tempURL=''}
-  const items=album.items();
-  if(!items.length){plain();return}
-  const selected=new Set();
-  const tiles=items.map((item,i)=>{
-    const b=document.createElement('button');
-    b.setAttribute('aria-label','分享第 '+(i+1)+' 张照片');b.append(thumb(item.url));
-    b.onclick=()=>{if(selected.has(item))selected.delete(item);else selected.add(item);update()};
-    return b;
-  });
-  function update(){
-    picked=items.filter(v=>selected.has(v));
-    tiles.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(items[i]))));
-    $('pickCount').textContent='已选 '+picked.length+' / '+items.length+' 张';
-    $('pickAll').textContent=selected.size===items.length?'取消全选':'全选';
-    $('makeGift').disabled=$('saveGift').disabled=!picked.length;
-    $('makeGift').textContent=local?'生成照片链接':'制作分享相册';
-  }
-  $('pickAll').onclick=()=>{
-    if(selected.size===items.length)selected.clear();
-    else items.forEach(v=>selected.add(v));
-    update();
-  };
-  $('saveGift').hidden=!$('cleanShell');
-  $('pickPhotos').replaceChildren(...tiles);
-  $('shareNote').textContent=local?'只把勾选的照片加密后上传到 GitHub。拿到完整链接或二维码的人都能看。删除本机照片不会撤回链接。':'生成链接需由仓库主人把加密相册上传到 GitHub。拿到完整链接的人都能看。'+($('cleanShell')?'也可直接保存带照片的网页文件。':'');
-  update();show('pickPanel','挑选分享照片');
-}
-function offlineSave(blob,name){
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-}
-function encode(blob){
-  return new Promise((yes,no)=>{const r=new FileReader();r.onload=()=>yes(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
-}
-async function save(){
-  const items=picked.slice(),s=++sequence;
-  progress('正在把勾选的照片放进独立网页…');
-  try{
-    const data=await Promise.all(items.map(v=>encode(v.blob)));
-    if(s!==sequence)return;
-    const clean=new TextDecoder().decode(Uint8Array.from(atob($('cleanShell').textContent),v=>v.charCodeAt(0)));
-    const html=clean.replace('<body>',()=>'<body><script type="application/json" id="embeddedGift">'+JSON.stringify(data)+'<'+ '/script>');
-    const assets={rabbits:$('rabbits').src.split(',')[1],song:$('song').getAttribute('src').split(',')[1],qr:initialQR.split(',')[1],
-      font:document.querySelector('style').textContent.match(/base64,([a-zA-Z0-9+/=]+)/)[1]};
-    const chunks=html.split(/@@asset:([A-Za-z0-9-]+)@@/);
-    for(let i=1;i<chunks.length;i+=2){
-      chunks[i]=assets[chunks[i]]||$(chunks[i]).textContent;
-      if(!chunks[i])throw Error();
-    }
-    offlineSave(new Blob(chunks,{type:'text/html;charset=utf-8'}),'送给你的圣诞树-'+items.length+'张照片.html');
-    progress('已准备好含 '+items.length+' 张照片的 HTML 文件。可以直接发送文件，无需联网。文件中含照片，请只发给信任的人。','保存圣诞树');
-  }catch{progress('网页文件未能导出，请少选几张后重试。','导出未完成')}
-  $('backPick').hidden=false;
-}
-function remember(info){
-  try{if(info)sessionStorage.setItem(pendingKey,JSON.stringify(info));else sessionStorage.removeItem(pendingKey)}catch{}
-}
-async function verify(info,seq,attempts){
-  if(waiting)return;
-  waiting=true;
-  try{
-    for(let i=0;i<attempts && sequence===seq;i++){
-      if(i)await new Promise(r=>setTimeout(r,6000));
-      if(sequence!==seq)return;
-      try{
-        const result=await readAlbum(info,true);
-        if(sequence!==seq)return;
-        if(result.length!==info.count)throw Error();
-        shared=info;current=null;remember(null);
-        if(panel.open)ready(link(info),info.count);else scene.notice('照片已发布，点右上角分享');
-        return;
-      }catch{ /* The Pages build can take a moment. */ }
-    }
-    if(sequence===seq){
-      $('sendState').textContent='还没有读取到在线相册。请确认文件已上传，稍后点下方按钮再次检查。';
-      $('checkGift').hidden=false;$('backPick').hidden=false;
-    }
-  }finally{waiting=false}
-}
-async function make(){
-  const list=picked.slice(),seq=++sequence;
-  if(!list.length)return;
-  progress('正在本机加密 '+list.length+' 张照片…');
-  try{
-    const {id,key,bytes}=await Keepsake.seal(list.map(r=>r.blob));
-    if(sequence!==seq)return;
-    const info={id,key,count:list.length};
-    current=info;remember(info);
-    if(local){
-      progress('正在把加密相册上传到你的 GitHub 仓库…','发布圣诞树');
-      const response=await fetch('/publish/'+id,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Tree-Session':local},body:bytes,redirect:'error'});
-      if(sequence!==seq)return;
-      const answer=await response.json();
-      if(!response.ok||!answer.ok)throw Error(answer.error||'上传失败，请稍后再试。');
-      progress('已上传。正在等网页发布并检查照片，完成后会显示链接和二维码。','正在确认链接');
-      verify(info,seq,24);
-    }else{
-      if(tempURL)URL.revokeObjectURL(tempURL);
-      tempURL=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-      progress('请先保存加密照片包，再以仓库主人身份打开 GitHub，上传并提交这个文件，保持文件名不变。回到这里检查发布状态。','发布照片相册');
-      $('fileSave').href=tempURL;$('fileSave').download='gift-'+id+'.bin';
-      $('uploadWeb').href='https://github.com/linkun199sky/christmas-bunnies/upload/main';
-      for(const n of ['fileSave','uploadWeb','checkGift','backPick']) $(n).hidden=false;
-    }
-  }catch(e){
-    if(sequence!==seq)return;
-    current=null;remember(null);
-    progress(e instanceof TypeError?'无法连接发布助手，请检查网络后重新打开分享版。':e.message,'还没有发布');
-    $('backPick').hidden=false;
-  }
-}
-async function plain(){
-  if(!publicHost){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const home='https://linkun199sky.github.io/christmas-bunnies/';
+  const url=new URL(location.href);
+  // The self-contained personal file carries an offline copy. On GitHub,
+  // only the ciphertext is public. The friend receives the key in the fragment.
+  const offline=$('embeddedGift');
+  const local=offline?JSON.parse(offline.textContent):null;
+  const id=local?.id||url.searchParams.get('gift');
+  const key=local?.key||url.hash.slice(1);
+  const valid=/^[0-9a-f]{32}$/.test(id)&&/^[A-Za-z0-9_-]{43}$/.test(key);
+  const address=valid?home+'?gift='+id+'#'+key:home;
+  const panel=$('sharePanel'),copy=$('copy'),native=$('native'),box=$('copybox');
+  async function read(){
+    if(!valid)throw Error('请使用完整分享链接，或重新扫描二维码。');
+    if(local)return local.photos.map(s=>new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:'image/jpeg'}));
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
+    let bytes;
     try{
-      const response=await fetch(home,{method:'HEAD',credentials:'omit',cache:'no-store'});
-      if(!response.ok)throw Error();
+      const response=await fetch('./gift-'+id+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+      if(!response.ok||Number(response.headers.get('content-length'))>16777216)throw Error();
+      bytes=await response.arrayBuffer();
     }catch{
-      progress('尚未确认在线地址可用。你可以先挂上照片，在分享面板保存带照片的网页。','网站暂未就绪');
-      if(album.items().length)$('backPick').hidden=false;
-      else{ $('goPhotos').hidden=false; $('contactSheet').replaceChildren(); const b=document.createElement('button');b.className='main-btn';b.textContent='去选照片';b.onclick=goPhotos;$('contactSheet').append(b) }
-      return;
+      throw Error('暂时无法加载照片，请检查网络后重试。');
+    }finally{clearTimeout(timeout)}
+    return window.Keepsake.open(id,key,bytes);
+  }
+  if(id!==null)window.treeAlbum.receive(read);
+  $('send').onclick=()=>{
+    if(id!==null&&!valid){$('photos').click();return}
+    box.hidden=true;
+    native.hidden=typeof navigator.share!=='function';
+    copy.textContent=valid?'复制带照片的链接':'复制链接';
+    $('sentNote').textContent=valid?'收到完整链接或二维码的人都能看到照片，请只分享给信任的朋友。':'扫码打开兔兔圣诞快乐。此链接不含照片。';
+    if(valid)$('qr').src=window.Keepsake.qr(address);
+    panel.showModal();
+  };
+  native.onclick=async()=>{
+    try{await navigator.share({title:'兔兔圣诞快乐',url:address})}
+    catch(e){if(e.name!=='AbortError')copy.click()}
+  };
+  copy.onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(address);ok=true}catch{}
+    if(!ok){
+      box.value=address;box.hidden=false;box.focus();box.select();box.setSelectionRange(0,address.length);
+      try{ok=document.execCommand('copy')}catch{}
+      box.hidden=ok;
     }
-  }
-  ready(home,0);
-}
-async function send(){
-  await album.ready;
-  if(album.busy()){scene.notice('照片还在准备中');return}
-  if(embedded){scene.notice('直接转发收到的 HTML 文件即可保留照片');return}
-  if(guest&&!shared){if(!waiting)receive();goPhotos();return}
-  if(current){
-    show('progressPanel',$('share-title').textContent);
-    return;
-  }
-  const now=album.items();
-  if(!guest&&lastItems&&(now.length!==lastItems.length||now.some((r,i)=>r!==lastItems[i]))) shared=null;
-  if(shared){ready(link(shared),shared.count);return}
-  if(album.items().length)pick();
-  else if(publicHost)ready(home,0);
-  else goPhotos();
-}
-$('send').onclick=send;
-$('chooseShare').onclick=()=>{$('album').close();pick()};
-$('plain').onclick=plain;
-$('backPick').onclick=()=>{current=null;remember(null);pick()};
-$('makeGift').onclick=make;
-$('saveGift').onclick=save;
-$('changeGift').onclick=pick;
-$('goPhotos').onclick=goPhotos;
-$('checkGift').onclick=()=>{
-  if(!current||waiting)return;
-  $('checkGift').hidden=true;$('backPick').hidden=true;
-  $('sendState').textContent='正在检查线上相册…';
-  verify(current,sequence,5);
-};
-$('native').onclick=async()=>{
-  try{await navigator.share({title:'垂耳兔的圣诞夜',url:address})}
-  catch(e){if(e.name!=='AbortError')$('copy').click()}
-};
-$('copy').onclick=async()=>{
-  let ok=false;
-  try{await navigator.clipboard.writeText(address);ok=true}catch{}
-  if(!ok){
-    const input=$('copybox');
-    input.value=address;input.hidden=false;input.focus();input.select();input.setSelectionRange(0,address.length);
-    try{ok=document.execCommand('copy')}catch{}
-    input.hidden=ok;
-  }
-  $('copy').textContent=ok?'已复制，去微信粘贴':'请长按下方链接复制';
-};
-if(album.gift)receive();
-else{
-  try{
-    const p=JSON.parse(sessionStorage.getItem(pendingKey));
-    if(p&&gid.test(p.id)&&cipher.test(p.key)&&Number.isInteger(p.count)&&p.count>=1&&p.count<=12){
-      current=p;
-      progress('上次的照片正在等待确认。请在相册上传后检查链接。','继续上次分享');
-      $('checkGift').hidden=$('backPick').hidden=false;
-    }
-  }catch{}
-}
+    copy.textContent=ok?'已复制，去微信粘贴':'请长按下方链接复制';
+  };
 })();
 
 </script>
