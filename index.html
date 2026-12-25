@@ -3005,11 +3005,11 @@ const url=new URL(location.href);
 const guest=url.searchParams.has('gift');
 const initialQR=$('qr').getAttribute('src');
 const pendingKey='christmas-bunnies.pending.v1';
-let address='',state='pickPanel',tempURL='',picked=[],current=null,shared=null,readError='',waiting=false,sequence=0;
+let address='',tempURL='',picked=[],current=null,shared=null,readError='',waiting=false,sequence=0;
+let lastItems=null;
 const gid=/^[a-f0-9]{32}$/, cipher=/^[A-Za-z0-9_-]{43}$/;
 function link({id,key}){return home+'?gift='+id+'#'+key}
 function show(which,title){
-  state=which;
   for(const n of ['pickPanel','sentPanel','progressPanel']) $(n).hidden=n!==which;
   $('share-title').textContent=title;
   if(!panel.open)panel.showModal();
@@ -3030,13 +3030,14 @@ function ready(target,count){
   $('changeGift').hidden=album.gift||!album.items().length;
   $('goPhotos').hidden=album.gift||!!album.items().length;
   $('qr').src=count?Keepsake.qr(target):initialQR;
+  if(!album.gift)lastItems=album.items();
   $('copy').textContent=count?'复制带照片的链接':'复制空树链接';
   $('sentNote').textContent=count?'打开链接或扫描二维码，就能看到这 '+count+' 张照片。请只发给信任的人。':'这条链接只分享圣诞树，不包含任何照片。';
   show('sentPanel',count?'把照片送给朋友':'分享圣诞树');
 }
 async function readAlbum(info,check=false){
   if(!gid.test(info.id)||!cipher.test(info.key))throw Error('链接不完整，请复制完整链接或扫描原二维码。');
-  const where=check&&local?'/check/'+info.id:new URL('gift-'+info.id+'.bin',publicHost?home:check?home:location.href).href;
+  const where=check&&local?'/check/'+info.id:new URL('gift-'+info.id+'.bin'+(check?'?probe='+Date.now():''),publicHost?home:check?home:location.href).href;
   const headers=check&&local?{'X-Tree-Session':local}:{};
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
   try{
@@ -3065,6 +3066,7 @@ async function receive(){
   }finally{waiting=false}
 }
 function pick(){
+  if(current){send();return}
   sequence++;
   if(tempURL){URL.revokeObjectURL(tempURL);tempURL=''}
   const items=album.items();
@@ -3201,6 +3203,8 @@ async function send(){
     show('progressPanel',$('share-title').textContent);
     return;
   }
+  const now=album.items();
+  if(!guest&&lastItems&&(now.length!==lastItems.length||now.some((r,i)=>r!==lastItems[i]))) shared=null;
   if(shared){ready(link(shared),shared.count);return}
   if(album.items().length)pick();
   else if(publicHost)ready(home,0);
