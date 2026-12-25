@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100709">
+<meta name="application-name" content="垂耳兔的圣诞夜 · 星光礼车">
 <meta name="description" content="三只垂耳兔陪你过圣诞。张开五指，圣诞树化成星海。握拳，星光又聚成一棵树。">
 <meta property="og:title" content="送你一棵会变魔法的圣诞树">
 <meta property="og:description" content="三只垂耳兔在雪地里等你，一起点亮圣诞树。">
@@ -201,6 +202,22 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 #progressPanel #uploadWeb:after{content:' ↗';margin-left:8px}
 #qr{width:min(55vw,222px);box-shadow:0 5px 20px #160a11}
 @media (max-height:580px){#pickPhotos{max-height:33vh}#pickPhotos{grid-template-columns:repeat(4,minmax(0,1fr))}#qr{width:min(38vh,190px)}}
+#voyage{position:absolute;top:calc(var(--top) + 57px);left:var(--edge);font-size:13px;letter-spacing:.07em;padding:0 13px;height:39px;gap:6px}
+#voyage svg{width:17px;height:17px}
+#resetView:not([hidden])+#voyage,body.camera #voyage,body.immersive #voyage{display:none}
+#cam{object-fit:contain;background:#130b0e;cursor:pointer}
+#camBox{width:clamp(124px,17vw,184px)}
+#camFlag{bottom:auto;top:calc(100% + 6px);left:50%;transform:translateX(-50%);color:#ffe7b4;font-variant-numeric:tabular-nums;white-space:nowrap;background:#1d0c13de;pointer-events:none}
+#camMeter{height:3px;position:absolute;left:7%;width:86%;bottom:0;pointer-events:none;background:#ffce75;box-shadow:0 0 5px #fdb442;transform-origin:left;transform:scaleX(0);transition:transform .08s linear;border-radius:3px}
+#retryCam:not([hidden])+#guideOk{background:none;color:#f5d5ab;font-size:15px}
+@media(max-width:660px){
+ #voyage{top:calc(var(--top) + 52px);padding:0 10px;height:36px;font-size:12px;gap:3px}
+ #camBox{width:min(30vw,130px);right:12px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ #voyage{bottom:var(--bottom);top:auto;left:calc(var(--edge) + 56px);font-size:12px;height:39px}
+ #camBox{width:min(18vw,126px);right:auto;left:var(--edge)}
+}
 
 </style>
 </head>
@@ -217,6 +234,8 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <symbol id="pictures" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Z M19 5v14"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M3.5 10A8.6 8.6 0 1 1 4.8 17M3.5 4v6H9m1.5-1 4.5 3-4.5 3Z"/></symbol>
 </svg>
 <img id="rabbits" src="bunnies.webp" alt="" fetchpriority="high" hidden>
 <main id="world" aria-label="粒子圣诞树下有三只垂耳兔，一只戴着铃铛，另两只依偎在红色礼盒里。">
@@ -236,9 +255,11 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <button class="glass round" id="screen" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
 <button class="glass round" id="send" title="分享圣诞树" aria-label="分享圣诞树"><svg><use href="#share"/></svg></button>
 <button class="glass round" id="resetView" title="重置视角" aria-label="重置视角" hidden><svg><use href="#reset"/></svg></button>
+<button class="glass" id="voyage" title="跳过开场" aria-label="跳过开场"><svg><use href="#skip"/></svg><span>跳过</span></button>
 <div id="camBox" hidden>
-<video muted playsinline webkit-playsinline x5-playsinline id="cam"></video>
+<video muted autoplay playsinline webkit-playsinline x5-playsinline id="cam" aria-label="轻点恢复摄像头画面"></video>
 <div id="camFlag"></div>
+<div id="camMeter" aria-hidden="true"></div>
 <button id="exitCam" class="glass round" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button>
 </div>
 <footer>
@@ -296,6 +317,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
 <p id="cameraNotice"></p>
 <dl><dt>张开五指</dt><dd>散成星海</dd><dt>握拳</dt><dd>聚成圣诞树</dd><dt>拇指和食指捏合</dt><dd>放大最近的照片</dd></dl>
 <p class="fine">每个手势稍停片刻，间隔 1.1 秒再换动作。旋转和缩放可以直接在屏幕上操作。</p>
+<button class="main-btn" id="retryCam" hidden>重新开启手势</button>
 <button class="main-btn" id="guideOk">知道了</button>
 </dialog>
 <noscript>请在浏览器中开启 JavaScript 来点亮圣诞树。</noscript>
@@ -325,7 +347,7 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     const wrist = p[0], knuckles = mean(p[5], p[9], p[13], p[17]);
     const center = mean(wrist, knuckles);
     const palm = 0.4 * span(0, 9) + 0.32 * span(5, 17) + 0.14 * (span(0, 5) + span(0, 17));
-    if (palm < Math.min(width, height) * 0.062 || center[0] < 0 || center[0] > width ||
+    if (palm < Math.min(width, height) * 0.055 || center[0] < 0 || center[0] > width ||
         center[1] < 0 || center[1] > height || span(0, 9) < 0.38 * palm) return null;
     const reach = i => length(sub(p[i], center)) / palm;
     const bend = (a, b, c) => cosine(sub(p[b], p[a]), sub(p[c], p[b]));
@@ -333,13 +355,13 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       const alignment = bend(tip - 3, tip - 2, tip);
       const extension = (span(0, tip) - span(0, tip - 2)) / palm;
       return {
-        straight: alignment > 0.57 && extension > 0.23 && reach(tip) > 0.92,
-        folded: reach(tip) < 0.75 && (extension < 0.03 || alignment < 0.05)
+        straight: alignment > 0.48 && extension > 0.17 && reach(tip) > 0.84,
+        folded: reach(tip) < 0.84 && (extension < 0.08 || alignment < 0.15)
       };
     });
     const folded = fingers.filter(f => f.folded).length;
     const straight = fingers.filter(f => f.straight).length;
-    const thumbSpread = span(4, 5) / palm > 0.53 && reach(4) > 0.72 && bend(2, 3, 4) > 0.42;
+    const thumbSpread = span(4, 5) / palm > 0.46 && reach(4) > 0.64 && bend(2, 3, 4) > 0.32;
     const fist = fingers[0].folded && folded >= 3 && !straight && !thumbSpread;
 
     // A thumb laid across a curled index is common in a fist. Proximity alone
@@ -349,27 +371,44 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     const axis = sub(knuckles, wrist);
     const forward = dot(contact, axis) / (palm * Math.max(1, length(axis)));
     const inFront = forward > 0.42 || -contact[2] / palm > 0.5;
-    const pinch = span(4, 8) < 0.27 * palm && inFront && length(contact) > 0.57 * palm &&
+    // Depth estimates can diverge where the fingertips occlude each other.
+    // Allow a small extra depth margin only for a tight projected contact
+    // with other fingers extended, never for a closed fist.
+    const gap = span(4, 8) / palm;
+    const touching = gap < 0.30 || (straight >= 2 && gap < 0.37 &&
+      Math.hypot(p[4][0] - p[8][0], p[4][1] - p[8][1]) < 0.18 * palm);
+    const pinch = touching && inFront && length(contact) > 0.57 * palm &&
       !(fingers[0].folded && folded >= 3) && (straight > 0 || reach(8) > 0.74);
     const pose = fist ? 'fist' : pinch ? 'pinch' : straight === 4 && thumbSpread ? 'open' : null;
     return { pose };
   }
 
-  function tracker(onGesture, status) {
+  function tracker(onGesture, status, onProgress) {
     let lastFire = -Infinity, lastSeen = -Infinity, track = null;
+    let previousPose = null, previousCount = 0;
+    function progress(pose, count) {
+      const frames = Math.min(FRAMES, count);
+      if (frames === previousCount && pose === previousPose) return;
+      previousCount = frames;
+      previousPose = pose;
+      onProgress(pose, frames);
+    }
     function reset() {
       track = null;
       lastSeen = -Infinity;
-    }
-    function lost(now) {
-      if (!track || now - lastSeen < LOST) return;
-      reset();
-      status('searching', '请将一只手放入画面');
+      progress(null, 0);
     }
     function feed(sample, now) {
-      lost(now);
+      // An expensive inference is not a missed detection. At 2 fps a timer
+      // between frames used to reset the counter before it could reach six.
       if (!sample) {
-        if (track) track.hits = track.frames = 0;
+        if (!track) return;
+        track.hits = track.frames = 0;
+        progress(null, 0);
+        if (now - lastSeen >= LOST) {
+          reset();
+          status('searching', '请将整只手放入画面');
+        }
         return;
       }
       const { pose } = sample;
@@ -381,11 +420,11 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       t.hits++;
       t.frames = pose === t.candidate ? t.frames + 1 : 1;
       t.candidate = pose;
-      if (!t.stable) {
-        if (t.hits < FRAMES) return;
+      if (!t.stable && t.hits >= FRAMES) {
         t.stable = true;
         status('tracking', '握拳聚合 · 张手散开 · 捏合看照片');
       }
+      progress(pose, t.frames);
       if (t.frames < FRAMES) return;
       // Six neutral frames re-arm a repeated pose. A single bad detection
       // cannot make a held pose trigger again after the global cooldown.
@@ -396,35 +435,146 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
         onGesture(pose);
       }
     }
-    return { reset, feed, lost };
+    return { reset, feed };
   }
 
+  async function loadHands(wasm,model,current,report,create){
+  const original=()=>create(wasm,{modelAssetPath:model});
+  if(typeof DecompressionStream!=='function'||typeof Response!=='function'){
+    report('正在加载模型，首次打开需要一些时间');
+    return original();
+  }
+  let runtime;
+  const progress=[0,0];
+  let shown=-1;
+  const abort=new AbortController();
+  const timeout=setTimeout(()=>abort.abort(),42000);
+  const watcher=setInterval(()=>{if(!current())abort.abort()},600);
+  async function read(url,i){
+    const response=await fetch(url+'.gzip.bin',{signal:abort.signal,credentials:'omit',cache:'force-cache'});
+    if(!response.ok||!response.body)throw Error('File unavailable');
+    const total=Number(response.headers.get('content-length'))||[2926160,5825846][i];
+    const reader=response.body.getReader();
+    const parts=[];
+    let n=0;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(!current()||abort.signal.aborted)throw Error('Stopped');
+      n+=value.length;parts.push(value);
+      progress[i]=Math.min(1,n/total);
+      const percent=Math.floor(100*(progress[0]*.34+progress[1]*.66));
+      if(shown<0||percent-shown>=3){shown=percent;report('手势识别加载中 '+percent+'%')}
+    }
+    const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer();
+  }
+  try{
+    const [binary,task]=await Promise.all([read(wasm.wasmBinaryPath,0),read(model,1)]);
+    if(!current())return null;
+    if(task.byteLength!==7819105||binary.byteLength<9000000)throw Error('Incomplete assets');
+    report('正在启动手势识别…');
+    runtime=URL.createObjectURL(new Blob([binary],{type:'application/wasm'}));
+    return await create({...wasm,wasmBinaryPath:runtime},{modelAssetBuffer:new Uint8Array(task)});
+  }catch(e){
+    if(!current())return null;
+    report('正在切换到兼容模式…');
+    return original();
+  }finally{
+    abort.abort();
+    clearInterval(watcher);clearTimeout(timeout);
+    if(runtime)URL.revokeObjectURL(runtime);
+  }
+}
   let queue = Promise.resolve();
-  function prepare(current) {
+  function prepare(current, report) {
     const task = queue.then(async () => {
       if (!current()) return null;
       const { FilesetResolver, HandLandmarker } = await import(files + 'vision_bundle.mjs');
       const wasm = await FilesetResolver.forVisionTasks(files.slice(0, -1));
       if (!current()) return null;
-      return HandLandmarker.createFromOptions(wasm, {
-        baseOptions: { modelAssetPath: model, delegate: 'CPU' },
-        runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.55,
-        minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.5
-      });
+      // The bundle can select OffscreenCanvas in embedded iOS browsers even
+      // when that implementation only supports 2D. Its CPU path still uses
+      // WebGL to import pixels. Give it a dedicated, unbound HTML canvas.
+      return loadHands(wasm,model,current,report,(config,asset)=>HandLandmarker.createFromOptions(config, {
+        canvas: document.createElement('canvas'),
+        baseOptions: { ...asset, delegate: 'CPU' },
+        runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.43,
+        minHandPresenceConfidence: 0.43, minTrackingConfidence: 0.42
+      }));
     });
     queue = task.then(() => {}, () => {});
     return task;
   }
 
-  window.createHands = ({ video, onStatus, onGesture = () => {} }) => {
-    let generation = 0, state = 'off', active = false;
+  // WKWebView can display a moving preview while currentTime stays fixed,
+  // or fail to import an HTMLVideoElement directly into a WebGL texture.
+  // Read small, unmirrored RGBA frames and check for actual pixel changes.
+  // Keep only a sparse sample between frames, never the camera images.
+  function frameReader(video) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    const previous = new Uint8Array(16 * 16 * 3);
+    let lastTime = -1, lastWidth = 0, lastHeight = 0, lastCount = 0;
+    function read(direct) {
+      const w = video.videoWidth, h = video.videoHeight;
+      if (!w || !h || video.readyState < 2 || video.paused) return null;
+      const changedClock = lastTime !== video.currentTime;
+      lastTime = video.currentTime;
+      // A hand held still can also yield identical decoded frames. Accept
+      // those when the video decoder confirms that it has advanced.
+      let count = 0;
+      try {
+        const quality = video.getVideoPlaybackQuality?.();
+        count = (quality?.totalVideoFrames - (quality?.droppedVideoFrames || 0)) ||
+          video.webkitDecodedFrameCount || 0;
+      } catch (_) { /* Pixel comparison also works without a frame counter. */ }
+      const decoded = count > lastCount;
+      lastCount = count;
+      // A few WebViews disallow camera readback but support direct import.
+      if (ctx && !direct) {
+        const ratio = Math.min(1, 512 / Math.max(w, h));
+        const width = Math.round(w * ratio), height = Math.round(h * ratio);
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        try {
+          ctx.drawImage(video, 0, 0, width, height);
+          const image = ctx.getImageData(0, 0, width, height);
+          const data = image.data;
+          let lit = false, changed = width !== lastWidth || height !== lastHeight, k = 0;
+          for (let y = 0; y < 16; ++y) {
+            const row = Math.floor((y + 0.5) * height / 16) * width;
+            for (let x = 0; x < 16; ++x) {
+              const offset = 4 * (row + Math.floor((x + 0.5) * width / 16));
+              for (let c = 0; c < 3; ++c) {
+                const value = data[offset + c];
+                if (value > 4) lit = true;
+                if (value !== previous[k]) changed = true;
+                previous[k++] = value;
+              }
+            }
+          }
+          lastWidth = width;
+          lastHeight = height;
+          if (lit) return changed || decoded ? { image, width, height } : null;
+        } catch (_) { /* Try direct import on this frame. */ }
+      }
+      return changedClock || decoded ? { image: video, width: w, height: h } : null;
+    }
+    return read;
+  }
+
+  window.createHands = ({ video, onStatus, onGesture = () => {}, onProgress = () => {} }) => {
+    let generation = 0, state = 'off', description = '', active = false;
     let stream = null, detector = null, frameId = 0, timeout = 0;
-    const tracking = tracker(onGesture, status);
+    let cancelWait, replay;
+    const tracking = tracker(onGesture, status, onProgress);
     const weChat = /MicroMessenger/i.test(navigator.userAgent || '');
     const browserHint = '请点微信右上角「…」，在浏览器中打开并允许摄像头';
     function status(kind, message) {
-      if (state === kind && kind !== 'loading') return;
+      if (state === kind && description === message) return;
       state = kind;
+      description = message;
       onStatus(kind, message);
     }
     function release() {
@@ -432,6 +582,10 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       active = false;
       cancelAnimationFrame(frameId);
       clearTimeout(timeout);
+      cancelWait?.();
+      cancelWait = null;
+      if (replay) video.removeEventListener?.('click', replay);
+      replay = null;
       if (stream) stream.getTracks().forEach(track => track.stop());
       stream = null;
       video.pause();
@@ -451,12 +605,12 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
     }
     function fail(message) {
       release();
-      status('error', weChat ? browserHint : message);
+      status('error', message);
     }
     async function start() {
       if (active) return;
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        fail('请用 Safari 或 Chrome 打开 HTTPS 链接');
+      if (window.isSecureContext === false || !navigator.mediaDevices?.getUserMedia) {
+        fail(weChat ? browserHint : '请用 Safari 或 Chrome 打开 HTTPS 链接');
         return;
       }
       active = true;
@@ -470,26 +624,65 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
       let phase = 'camera';
       try {
         status('loading', '请允许使用前置摄像头');
-        const capture = await navigator.mediaDevices.getUserMedia({
-          audio: false, video: {
-            facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 },
-            frameRate: { ideal: 24, max: 30 }
-          }
-        });
+        let capture;
+        try {
+          capture = await navigator.mediaDevices.getUserMedia({
+            audio: false, video: {
+              facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 },
+              frameRate: { ideal: 24 }
+            }
+          });
+        } catch (error) {
+          if (!current() || !['OverconstrainedError','TypeError'].includes(error.name)) throw error;
+          capture = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        }
         if (!current() || document.hidden) {
           capture.getTracks().forEach(track => track.stop());
           if (current()) stop();
           return;
         }
         stream = capture;
-        stream.getVideoTracks()[0].addEventListener('ended', interrupted, { once: true });
+        const track = stream.getVideoTracks()[0];
+        if (!track || track.readyState === 'ended') return interrupted();
+        track.addEventListener('ended', interrupted, { once: true });
+        phase = 'preview';
+        status('loading', '正在开启摄像头…');
+        video.autoplay = video.defaultMuted = video.muted = true;
         video.playsInline = true;
-        video.muted = true;
+        video.setAttribute?.('muted', '');
+        video.setAttribute?.('autoplay', '');
+        video.setAttribute?.('playsinline', '');
         video.setAttribute?.('webkit-playsinline', '');
         video.setAttribute?.('x5-playsinline', 'true');
         video.srcObject = stream;
-        timeout = setTimeout(interrupted, 12000);
-        await video.play();
+        // A play() promise can remain pending after the first live frame.
+        // Gate on an actual frame instead and allow a tap to resume playback.
+        const ready = () => video.readyState >= 2 && video.videoWidth > 0 &&
+          video.videoHeight > 0 && !video.paused;
+        replay = async () => {
+          if (!current()) return;
+          try { await video.play(); }
+          catch (_) {
+            if (current() && !ready() && phase === 'preview') status('loading', '请轻点摄像头小窗继续');
+          }
+        };
+        video.addEventListener?.('click', replay);
+        replay();
+        if (!ready()) {
+          const began = performance.now();
+          await new Promise(resolve => {
+            cancelWait = resolve;
+            function check() {
+              if (!current() || ready()) return resolve();
+              const elapsed = performance.now() - began;
+              if (elapsed > 12000) return fail('摄像头画面未启动，请重新开启手势');
+              if (elapsed > 1800) status('loading', '请轻点摄像头小窗继续');
+              timeout = setTimeout(check, 80);
+            }
+            check();
+          });
+          cancelWait = null;
+        }
         if (!current()) return;
         clearTimeout(timeout);
         phase = 'model';
@@ -497,41 +690,71 @@ dialog .dismiss{width:34px;height:34px;top:15px;right:14px;font-size:13px}
         timeout = setTimeout(() => {
           if (current()) fail('手势加载超时，请检查网络后重试');
         }, 90000);
-        const result = await prepare(current);
+        const result = await prepare(current, message => {
+          if (current()) status('loading', message);
+        });
         if (!current()) { result?.close(); return; }
         clearTimeout(timeout);
         detector = result;
-        let lastFrame = -1, nextAt = 0, lastUpdate = performance.now();
-        status('searching', '请将一只手放入画面');
+        const read = frameReader(video);
+        let nextAt = 0, lastUpdate = performance.now(), lastHand = lastUpdate;
+        let stalled = false, direct = false, errors = 0, first = true;
+        const waiting = '请将整只手放入画面';
+        status('searching', waiting);
         function tick() {
           if (!current()) return;
           const now = performance.now();
-          if (now - lastUpdate > 6000) return interrupted();
-          tracking.lost(now);
-          if (now >= nextAt && video.readyState >= 2 && video.videoWidth &&
-              video.currentTime !== lastFrame) {
-            lastFrame = video.currentTime;
-            lastUpdate = now;
-            let sample;
-            try {
-              const points = detector.detectForVideo(video, now).landmarks[0];
-              sample = measure(points, video.videoWidth, video.videoHeight);
+          if (now >= nextAt) {
+            const frame = track.muted ? null : read(direct);
+            nextAt = now + 75;
+            if (!frame) {
+              if (now - lastUpdate > 9000) return fail('摄像头未传回新画面，请重新开启手势');
+              if (now - lastUpdate > 1600 && !stalled) {
+                stalled = true;
+                tracking.reset();
+                status('searching', '画面暂停，请轻点摄像头小窗');
+                replay();
+              }
+            } else {
+              if (stalled) {
+                stalled = false;
+                status('searching', waiting);
+                lastHand = now;
+              }
+              let sample;
+              try {
+                const points = detector.detectForVideo(frame.image, now).landmarks[0];
+                sample = measure(points, frame.width, frame.height);
+                errors = 0;
+              } catch (error) {
+                if (++errors >= 3) {
+                  return fail(/WebGL|OpenGL/i.test(String(error))
+                    ? '当前浏览器无法处理画面，请用 Safari 或 Chrome 打开'
+                    : '手势识别中断，请关闭手势后重试');
+                }
+                direct = frame.image !== video;
+                sample = null;
+              }
+              if (sample) lastHand = now;
               tracking.feed(sample, now);
-            } catch (_) {
-              fail('手势识别中断，请重试');
-              return;
+              if (first) { first = false; lastHand = now; }
+              if (!sample && now - lastHand > 5000) {
+                status('searching', '请面向亮处，掌心朝向镜头');
+              }
+              // Measure a stall from the end of inference, not the beginning.
+              lastUpdate = performance.now();
+              nextAt = now + clamp((lastUpdate - now) + 16, sample ? 65 : 90, 240);
             }
-            // A slower detector should leave time for animation and touch input.
-            nextAt = now + clamp((performance.now() - now) * 2.5, sample ? 58 : 90, 180);
           }
           if (current()) frameId = requestAnimationFrame(tick);
         }
         frameId = requestAnimationFrame(tick);
       } catch (error) {
         if (!current()) return;
-        if (phase === 'model') fail('手势加载失败，请检查网络或更换浏览器');
+        if (phase === 'model') fail(error?.userMessage || '手势加载失败，请检查网络或更换浏览器');
+        else if (phase === 'preview') fail('摄像头画面未启动，请重新开启手势');
         else if (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-          fail('请在浏览器设置中允许摄像头访问');
+          fail(weChat ? '请在手机设置中允许微信访问相机，再重新开启手势' : '请在浏览器设置中允许摄像头访问');
         else if (error.name === 'NotFoundError') fail('未检测到摄像头，可用触屏操作');
         else fail('摄像头无法启动，请关闭占用后重试');
       }
@@ -579,12 +802,12 @@ window.createBunny = function () {
     c.beginPath();c.ellipse(x,y,s,s*.85,0,0,tau);c.fill();
   }
   c.globalAlpha=1;
-  function draw(ctx,{cx,cy,k,time:t,glint,glow}){
+  function draw(ctx,{cx,cy,k,time:t,glint,glow,passengers}){
     const x=n=>cx+n*k,y=n=>cy+n*k;
     ctx.save();
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(bank,x(-.64),y(.517),1.28*k,.22666*k);
-    if(sheet.complete && sheet.naturalWidth>0){
+    if(!passengers && sheet.complete && sheet.naturalWidth>0){
       // Keep both sets of paws on the same snowbank, including in galaxy mode.
       ctx.drawImage(sheet,0,0,866,887,x(-.393),y(.276),.365*k,.365*k*887/866);
       ctx.drawImage(sheet,866,0,908,887,x(-.018),y(.252),.416*k,.416*k*887/908);
@@ -609,6 +832,219 @@ window.createBunny = function () {
 
 </script>
 <script>
+/* The flight is sampled in 3-D. The sleigh, glints in its wake, and the
+   source of each branch all follow the same helical curve. */
+(()=>{
+'use strict';
+const {min,max,sin,cos,PI,abs,pow,sqrt}=Math, tau=PI*2;
+const start=2.35, climb=7.95, crown=start+climb, end=crown+2.8;
+const clamp=t=>max(0,min(t,1)), mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>(t=clamp(t),t*t*(3-2*t)),ramp=(a,b,t)=>ease((t-a)/(b-a));
+const angle=p=>tau*(4.18*p-.18);
+function helix(p){
+  const u=1-p,y=.045+.934*u,a=angle(p),r=(.017+.423*pow(y,.94))*1.07+.011;
+  return [a,r,y+.014*sin(a*2+u)];
+}
+function position(t){
+  const v=(t-start)/climb, p=clamp(v), [a,r,h]=helix(p);
+  let x=r*sin(a),z=r*cos(a),y=h-.54,heading=a,unit=(.115+.027*(1-p))*(.9+.23*cos(a));
+  let tilt=-.13*cos(a)+.037*sin(2*a);
+  const scale=.826+.174*ramp(.1,.79,p);
+  const ps=scale/(1-z*.17);
+  x*=ps;y=(y+.116*z)*ps;
+  if(v<0){
+    const q=clamp(t/start),j=ramp(.19,1,q);
+    // A close pass across the snow and a bank away from the camera.
+    x=mix(-.51+.655*(1-pow(1-clamp(q*1.50),3)),x,ramp(.465,1,q));
+    y=mix(.255-.174*sin(PI*clamp(q*1.17)),y,ramp(.52,1,q));
+    z=mix(.47,z,j);
+    heading=mix(.06,-PI,j<.64?ramp(.25,.67,q):1);
+    heading=mix(heading,-tau+a,ramp(.72,1,q));
+    tilt=mix(-.205*cos(q*4.25),tilt,ramp(.54,1,q));
+    unit=mix(.235+.031*sin(q*PI),unit,ramp(.36,.88,q));
+  }else if(v>1){
+    const q=clamp((t-crown)/2.30);
+    x=mix(x,-.01,ease(q))+.315*sin(PI*pow(q,.89))*(1-.38*q*q);
+    y=mix(y,.56,ease(q))-.044*sin(tau*q);
+    z=mix(z,.47,ease(q));
+    heading+=PI*ramp(.22,.69,q);
+    tilt=mix(tilt,.24*sin(tau*q),ramp(0,.25,q));
+    unit=mix(unit,.302,ramp(.44,.99,q));
+  }
+  const span=unit*(1.40*abs(cos(heading))+.44*abs(sin(heading)));
+  if(t>.38)x=max(-.5+span,min(.5-span,x));
+  // Coordinates are relative to the centre of the tree, in tree heights.
+  return {x,y,z,heading,unit,tilt,scale};
+}
+const steps=120, track=Array.from({length:Math.ceil(end*steps)+1},(_,i)=>position(i/steps));
+function sample(t){
+  const f=clamp(t/end)*end*steps,i=Math.floor(f),a=track[i],b=track[i+1]||a;
+  return {x:mix(a.x,b.x,f-i),y:mix(a.y,b.y,f-i),z:mix(a.z,b.z,f-i)};
+}
+let seed=420278;
+const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const sparks=['#fffadd','#ffde8c','#ff9636','#ffce6b','#ffb5a5','#faf0bc','#ff5470'];
+const dust=Array.from({length:850},(_,i)=>({r:.0006+.003*pow(rnd(),2),k:rnd(),v:rnd()-.5,
+  a:tau*rnd(),rate:rnd()+.6,color:sparks[i%sparks.length]}));
+function streak(c,t,k,glow,glint){
+  const head=position(t);
+  const fade=1-ramp(crown+1.66,crown+2.58,t);
+  if(!fade)return;
+  c.save();c.globalCompositeOperation='lighter';
+  const time=min(t,crown+1.82);
+  const len=1.10+.50*ramp(1.65,3.3,t);
+  // Graduated strands of the same trail persist at their birth positions.
+  for(let l=-2;l<=2;l++){
+    const count=68;
+    let last;
+    for(let i=0;i<=count;i++){
+      const v=i/count,b=sample(time-v*len);
+      if(time<v*len)b.x-=(v*len-time)*1.1;
+      const offset=.003*(1+v*3)*l;
+      const x=b.x+offset*sin(12*v+t),y=b.y+.02*b.z+offset*cos(9*v-t*.75);
+      if(last){
+        c.globalAlpha=(l===0?.89:.56)*pow(1-v,1.2)*fade;
+        c.strokeStyle=['#ff3859','#ff9431','#fff5c9','#ffcc54','#ff778b'][l+2];
+        c.lineWidth=(l===0?.005:.0028)*k*(1-v*.7);
+        c.beginPath();c.moveTo(...last);c.lineTo(k*x,k*y);c.stroke();
+      }
+      last=[x*k,y*k];
+    }
+  }
+  for(let i=0;i<dust.length;i++){
+    const p=dust[i],v=(p.k+t*p.rate*.58)%1;
+    const b=sample(time-v*len);
+    if(time<v*len)b.x-=(v*len-time)*1.1;
+    const size=(.011+.132*v)*p.v,phi=p.a+v*4;
+    const x=(b.x+size*sin(phi))*k,y=(b.y+size*cos(phi)+.064*v*v+.017*b.z)*k;
+    const strength=(.52+.47*sin(phi+t*7))*pow(1-v,.78)*fade;
+    const u=k*p.r*(1.16-.41*v);
+    c.globalAlpha=strength;
+    if(i%7===0){
+      const w=u*(i%21===0?17:25);
+      c.drawImage(i%21===0?glint:glow,x-w*.5,y-w*.5,w,w);
+    }
+    c.fillStyle=p.color;c.fillRect(x-u,y-u,2*u,2*u);
+  }
+  c.globalAlpha=.55*fade;const s=.42*k;
+  c.drawImage(glow,head.x*k-s/2,head.y*k-s/2,s,s);
+  c.restore();
+}
+function carriage(c,t,k,sheet,glow,glint,star){
+  const f=position(t),a=f.heading,co=cos(a),si=sin(a),u=f.unit*k;
+  const settle=ramp(crown+2.04,crown+2.73,t),metal=1-ramp(crown+2.02,crown+2.59,t);
+  const pitch=sin(f.tilt),level=cos(f.tilt);
+  // The runners and the lacquered hull are separate cross sections.
+  function project(x,y,z){
+    const dx=co*x+si*z,dz=co*z-si*x;
+    const w=u/(1-.053*dz);
+    return [(dx*level-y*pitch)*w+f.x*k,(dx*pitch+y*level+.178*dz)*w+f.y*k,w];
+  }
+  const gold=c.createLinearGradient((f.x-.2)*k,(f.y-.1)*k,(f.x+.18)*k,(f.y+.12)*k);
+  ['#ffd577','#fff4b5','#b8500d','#ffbb35','#fffbc9','#f88e21','#ffec97'].forEach((s,i)=>gold.addColorStop(i/6,s));
+  const paint=c.createLinearGradient(0,f.y*k-.48*u,0,f.y*k+.14*u);
+  ['#730519','#fc4040','#ca0821','#6a0317','#e42821'].forEach((s,i)=>paint.addColorStop(i/4,s));
+  function edge(points,width,brush,fill){
+    c.beginPath();
+    points.forEach((pt,i)=>c[i?'lineTo':'moveTo'](pt[0],pt[1]));
+    if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+    if(width){c.strokeStyle=brush;c.lineWidth=width*u;c.stroke()}
+  }
+  function rod(path,w){
+    edge(path,w*1.7,'#742511');edge(path,w,gold);edge(path,w*.24,'#fff3ba');
+  }
+  function dot(x,y,r,col){
+    c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+  }
+  function layer(sprite,x,y,size,opacity){
+    const prev=c.globalAlpha;c.globalAlpha*=opacity;
+    c.drawImage(sprite,x-size/2,y-size/2,size,size);c.globalAlpha=prev;
+  }
+  const away=co>0?-1:1;
+  function side(v,far){
+    const P=(x,y)=>project(x,y,v*.354);
+    const curve=[[ -1.175,-.59],[-1.135,-.611],[-1.076,-.57],[-1.05,-.451],[-1.022,-.362],[-.91,-.288],[-.745,-.242],[-.32,-.214],[.25,-.20],[.70,-.23],[.91,-.307],[1.08,-.443],[1.12,-.423],[1.09,-.2],[1.02,-.059],[.895,.058],[.70,.116],[-.76,.116],[-.92,.066],[-1,-.08],[-1.15,-.50]];
+    const body=curve.map(([x,y])=>P(x,y));
+    edge(body,.028,gold,far?'#63101a':paint);
+    rod(body.slice(0,12),.034);
+    rod([P(-.913,.025),P(.738,.034),P(.931,-.065)],.016);
+    if(!far){
+      for(let j=-3;j<=3;j++){
+        const [x,y,w]=P(j*.225,-.094);
+        if(j%2===0)layer(star,x,y,w*(j===0?.218:.145),.98);
+        else dot(x,y,.015*w,'#fff4c7');
+      }
+    }
+  }
+  c.save();c.lineCap='round';c.lineJoin='round';
+  c.globalAlpha=metal;
+  for(const s of [away,-away]){
+    const P=(x,y)=>project(x,y,s*.296);
+    const rail=[P(-1.22,.205),P(-1.134,.267),P(-.98,.29),P(.90,.29),P(1.10,.25)];
+    for(let j=0;j<25;j++){
+      const v=j/24,r=.30-.27*v,b=1.64-6.23*v;
+      rail.push(P(1.146+r*cos(b),-.052+r*sin(b)));
+    }
+    rod(rail,.043);
+    for(const j of [-1,1])rod([P(.56*j,.073),P(.47*j,.155),P(.625*j,.285)],.04);
+  }
+  side(away,true);
+  const near=si>0?-1:1;
+  function endWall(v){
+    edge([project(v*.985,-.324,-.356),project(v*.985,-.324,.356),project(v*.82,.078,.356),project(v*.82,.078,-.356)],.03,gold,paint);
+  }
+  endWall(-near);
+  function passenger(driver){
+    const loc=project(driver?.43:-.485,.014,0);
+    const width=mix(loc[2]*(driver?1.04:1.165),k*(driver?.365:.416),settle);
+    const height=width*887/(driver?866:908);
+    const x=mix(loc[0],(driver?-.2105:.19)*k,settle);
+    const y=mix(loc[1]+u*.014*sin(6*t+(driver?0:1)),k*(driver?.276+.365*887/866:.252+.416*887/908),settle);
+    c.save();c.globalAlpha=1;c.translate(x,y);c.rotate(f.tilt*.56*(1-settle));
+    c.drawImage(sheet,driver?0:866,0,driver?866:908,887,-width*.5,-height,width,height);
+    c.restore();
+  }
+  if(sheet.complete&&sheet.naturalWidth){passenger(near<0);passenger(near>0)}
+  if(metal>0){
+    endWall(near);side(-away,false);
+    const [x,y,w]=project(1.102,-.455,-away*.354);
+    dot(x,y,.074*w,gold);dot(x,y,.041*w,'#fff9dc');
+    layer(glow,x,y,.67*w,.94);layer(glint,x,y,.32*w,.83);
+    const [a,b]=project(-1.145,-.59,-away*.354);
+    dot(a,b,.058*w,gold);layer(glint,a,b,.272*w,.94);
+  }
+  c.restore();
+}
+function glitter(c,k,glow,glint,x,y,v,radius){
+  if(v<=0||v>=1)return;
+  c.save();c.globalCompositeOperation='lighter';
+  const d=1-pow(1-v,3);
+  for(let j=0;j<170;j++){
+    const p=dust[j],r=radius*d*(.23+.77*p.k);
+    const px=k*(x+r*sin(p.a)),py=k*(y+r*cos(p.a)+v*v*.062);
+    const a=(1-v)*(.6+.35*cos(22*v+j));c.globalAlpha=a;
+    const size=(j%9?.024:.068)*k*(1-.34*v);
+    c.drawImage(j%9?glow:glint,px-size/2,py-size/2,size,size);
+    c.fillStyle=p.color;c.fillRect(px,py,k*.003,k*.003);
+  }
+  const w=k*radius*(1+1.7*d);
+  c.globalAlpha=.9*pow(1-v,3);c.drawImage(glow,x*k-w*.5,y*k-w*.5,w,w);
+  c.restore();
+}
+window.createSleigh=()=>({start,climb,crown,end,angle,helix,position,
+  draw(c,{cx,cy,k,time,sheet,glow,glint,star}){
+    const t=time;c.save();c.translate(cx,cy);
+    streak(c,t,k,glow,glint);
+    glitter(c,k,glow,glint,0,-.529,(t-crown+.04)/1.42,.29);
+    carriage(c,t,k,sheet,glow,glint,star);
+    glitter(c,k,glow,glint,0,.575,(t-crown-1.94)/.86,.262);
+    c.restore();
+  }
+});
+})();
+
+</script>
+<script>
 /* A right-handed tree in object space. y increases from the star to the skirt. */
 (()=>{
 'use strict';
@@ -619,6 +1055,7 @@ const between=(a,b)=>a+(b-a)*rnd(),pick=l=>l[Math.floor(rnd()*l.length)],noise=(
 const $=id=>document.getElementById(id), C=$('lights'), F=$('toys'), B=$('snow');
 const over=F.getContext('2d'), back=B.getContext('2d');
 const bunny=window.createBunny();
+const sleigh=window.createSleigh(), sheet=$('rabbits');
 const cards=[];
 class Spring {
   constructor(x,omega,zeta){this.x=x;this.v=0;this.omega=omega;this.zeta=zeta}
@@ -637,8 +1074,27 @@ const spin=new Spring(0,16,.95),distance=new Spring(1,15,.92),explode=new Spring
 const shade=$('shade');
 const limit=(v,l,h)=>min(h,max(l,v));
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ramp=(a,b,t)=>{const x=limit((t-a)/(b-a),0,1);return x*x*(3-2*x)};
+let voyage=reduced?sleigh.end:0, inFlight=!reduced, treeScale=1;
+function flightMode(flag){
+    inFlight=flag;
+    document.body.classList.toggle('arriving',flag);
+    const button=$('voyage');
+    button.title=flag?'跳过开场':'重播开场';
+    button.setAttribute('aria-label',button.title);
+    button.querySelector('span').textContent=flag?'跳过':'重播';
+    button.querySelector('use').setAttribute('href',flag?'#skip':'#replay');
+}
+flightMode(inFlight);
 let W,H,S,cx,cy,density,wide,T=0,R=0,Z=1,D=0,twoD,frameTime=0,playing=true;
 const state=window.treeScene={rotation:0,zoom:1,scatter:false,hold:false,layout:resize,
+    get arriving(){return inFlight},
+    skip(){if(inFlight){voyage=sleigh.end;flightMode(false)}},
+    replay(){
+      state.selectPhoto(null);state.rotation=0;state.zoom=1;state.hold=false;state.scatter=false;
+      spin.x=spin.v=distance.v=explode.v=explode.x=0;distance.x=1;voyage=0;
+      flightMode(true);
+    },
     get size(){return S},get angle(){return R},pause(b){playing=!b},
     focus:null,
     setPhotos(elements){
@@ -716,10 +1172,8 @@ for(let i=0;i<530;i++){
 }
 // Fine parallel golden filaments wrap around the tree, each with its own stardust.
 function ribbon(u,j){
-    const y=.045+.934*u;
-    const a=TAU*(u*4.12+.29)+.18*sin(8*u)+j*.055;
-    const h=y+.014*sin(a*2+u)+.005*j;
-    return [a,rad(y)*1.07+.011,h];
+    const [a,r,h]=sleigh.helix(1-u);
+    return [a+j*.055,r,h+.005*j];
 }
 for(let j=-1;j<=1;j++){
   for(let i=0;i<3400;i++){
@@ -758,6 +1212,21 @@ for(let i=0;i<520;i++){
 }
 for(let i=0;i<84;i++)mist.push({u:rnd(),v:rnd(),s:between(.24,1.2),r:between(.002,.025),p:rnd()*TAU});
 const geom=new Float32Array(data);data.length=0;
+// Unwrap each particle's azimuth onto the closest turn. Its actual source is
+// the position of the runners when the sleigh passed this part of the tree.
+const births=new Float32Array(geom.length/3);
+function pathPhase(x,y,z){
+  const estimate=1-(y+.495)/.934;
+  const delta=Math.atan2(x,z)-sleigh.angle(estimate);
+  return limit(estimate+Math.atan2(sin(delta),cos(delta))/(TAU*4.18),0,1);
+}
+for(let i=0,j=0;i<geom.length;i+=12,j+=4){
+  const phase=pathPhase(geom[i],geom[i+1],geom[i+2]);
+  const [a,r,y]=sleigh.helix(phase);
+  births[j]=sin(a)*r;births[j+1]=y-.54;births[j+2]=cos(a)*r;
+  births[j+3]=sleigh.start+phase*sleigh.climb+.038+.11*rnd();
+}
+for(const t of toys)t.birth=sleigh.start+pathPhase(t.x,t.y,t.z)*sleigh.climb+.18;
 let gl,program,locs={};
 function initGL(){
     gl=C.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'low-power'});
@@ -770,18 +1239,29 @@ function initGL(){
     }
     program=gl.createProgram();
     gl.attachShader(program,shader(gl.VERTEX_SHADER,`
-      attribute vec4 p, tint, far;
+      attribute vec4 p, tint, far, birth;
+      uniform float flight;
       uniform vec4 view, spin;
       uniform vec2 origin;
-      varying vec4 color;
+      varying mediump vec4 color;
       void main(){
         float time=spin.z, d=spin.w, phase=far.w;
+        float age=flight-birth.w;
+        if(age<=0.0){
+          gl_Position=vec4(3.,3.,0.,1.);gl_PointSize=1.;color=vec4(0.);return;
+        }
+        float spread=smoothstep(0.,.52,age);
+        float glow=smoothstep(0.,.14,age)*(1.-spread);
         float a=spin.x,b=spin.y;
         float wave=sin(time*1.47+phase);
         vec3 target=far.xyz;
         target.xz*=view.z;
         target.y+=wave*.021;
         vec3 q=mix(p.xyz,target,d);
+        if(age<.52) {
+          q=mix(birth.xyz,q,spread);
+          q+=glow*.082*vec3(sin(phase*4.),cos(phase*7.),sin(phase*9.));
+        }
         float fling=4.*d*(1.-d);
         q.xz+=fling*.155*vec2(sin(phase),cos(phase));
         q.y+=fling*.10*sin(phase*2.);
@@ -800,10 +1280,11 @@ function initGL(){
         vec3 nebula=band<.34?vec3(1.,.71,.33):band<.66?vec3(.44,.72,1.):vec3(.73,.46,.98);
         float grain=(.035+.68*step(.91,fract(phase*21.)))*soft*(.77+.23*front)*mix(1.23,.73,step(.64,fract(phase*11.7)));
         color=vec4(mix(tint.rgb*strength,nebula*grain,d)*shimmer,tint.a);
+        color.rgb=color.rgb*smoothstep(0.,.23,age)+glow*vec3(.33,.15,.032);
       }`));
     gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
       precision mediump float;
-      varying vec4 color;
+      varying mediump vec4 color;
       void main(){
         vec2 uv=2.*gl_PointCoord-1.;
         float r2=dot(uv,uv);
@@ -820,7 +1301,11 @@ function initGL(){
       gl.enableVertexAttribArray(attr);
       gl.vertexAttribPointer(attr,4,gl.FLOAT,false,48,i*16);
     });
-    for(let name of ['view','spin','origin'])locs[name]=gl.getUniformLocation(program,name);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,births,gl.STATIC_DRAW);
+    const born=gl.getAttribLocation(program,'birth');
+    gl.enableVertexAttribArray(born);gl.vertexAttribPointer(born,4,gl.FLOAT,false,16,0);
+    for(let name of ['view','spin','origin','flight'])locs[name]=gl.getUniformLocation(program,name);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
     gl.clearColor(0,0,0,0);
 }
@@ -841,7 +1326,7 @@ function resize(){
     cy=(top+bottom)*.5-.052*S;
     cx=W*.5;
     if(short)cx=limit(W*.51,title.right+S*.31,W*.68);
-    density=min(2.25,devicePixelRatio||1,sqrt(3750000/(W*H)));
+    density=min(state.cameraActive?1.5:2.25,devicePixelRatio||1,sqrt(3750000/(W*H)));
     wide=limit(W/(2.23*S),.49,1.6);
     for(let el of [F,B,twoD?twoD.canvas:C]){
       el.width=Math.round(W*density);
@@ -855,20 +1340,30 @@ function cloud(k){
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform4f(locs.view,2*k/W,2*k/H,wide,density*pow(k/520,.74));
       gl.uniform4f(locs.spin,cos(R),sin(R),T,D);
+      gl.uniform1f(locs.flight,voyage);
       gl.uniform2f(locs.origin,2*cx/W-1,2*cy/H-1);
       gl.drawArrays(gl.POINTS,0,geom.length/12);
     }else{
       const ctx=twoD, c=cos(R),s=sin(R);
       ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
-      for(let i=0;i<geom.length;i+=36){
+      for(let i=0;i<geom.length;i+=state.cameraActive?60:36){
+        const b=i/3, age=voyage-births[b+3];
+        if(age<=0)continue;
         const spread=wide;
-        const x=geom[i]*(1-D)+geom[i+8]*spread*D,z=geom[i+2]*(1-D)+geom[i+10]*spread*D;
-        const y=geom[i+1]*(1-D)+(geom[i+9]+.021*sin(T+geom[i+11]))*D;
+        let x=geom[i]*(1-D)+geom[i+8]*spread*D,z=geom[i+2]*(1-D)+geom[i+10]*spread*D;
+        let y=geom[i+1]*(1-D)+(geom[i+9]+.021*sin(T+geom[i+11]))*D;
+        let shine=0;
+        if(age<.52){
+          const e=ramp(0,.52,age),ph=geom[i+11];shine=(1-e)*ramp(0,.14,age);
+          x=x*e+births[b]*(1-e)+.082*shine*sin(ph*4);
+          y=y*e+births[b+1]*(1-e)+.082*shine*cos(ph*7);
+          z=z*e+births[b+2]*(1-e)+.082*shine*sin(ph*9);
+        }
         const dep=z*c-x*s, d=k/(1-dep*.17);
         const X=cx+(x*c+z*s)*d,Y=cy+(y+.116*dep)*d,r=geom[i+3]*d/840;
         if(geom[i+7]){draw(ctx,halo,X,Y,r*2,r*2,0,.45);continue;}
         let v=(dep<0?137:250)*(.9+.17*sin(T*3+geom[i+11]))*(1-D*.61);
-        ctx.fillStyle='rgb('+(v*geom[i+4]|0)+','+(v*geom[i+5]|0)+','+(v*geom[i+6]|0)+')';
+        ctx.fillStyle='rgb('+(v*geom[i+4]+shine*83|0)+','+(v*geom[i+5]+shine*38|0)+','+(v*geom[i+6]+shine*8|0)+')';
         ctx.fillRect(X-r,Y-r,r*2,r*2);
       }
     }
@@ -980,6 +1475,7 @@ function sky(k){
     }
     c.globalAlpha=1;
     const y=cy+.551*S;
+    if(inFlight)draw(c,moonlight,cx,y-.052*S,1.03*S,.30*S,0,.28*(1-ramp(10.4,12.55,voyage)));
     draw(c,moonlight,cx,y+.014*S,S*1.29,S*.191,0,.6);
     draw(c,deck,cx,y,S*1.35,S*.183,0,.73);
     for(let i=0;i<48;i++){
@@ -997,10 +1493,11 @@ function decorate(k){
       const a=p.p;
       const x=(1-D)*p.x+D*sin(a)*p.dist*wide*1.42,z=(1-D)*p.z+D*cos(a)*p.dist*wide*1.42;
       const depth=co*z-si*x, scale=k/(1-depth*.17);
-      const opacity=limit((depth+.04)*10,.0,1)*(1-D)+D*limit(.61+.27*depth,.08,.96)*(.5+.5*sin(a*75));
+      const age=voyage-p.birth;
+      const opacity=ramp(0,.29,age)*(limit((depth+.04)*10,.0,1)*(1-D)+D*limit(.61+.27*depth,.08,.96)*(.5+.5*sin(a*75)));
       if(opacity<.01)continue;
       const px=cx+(x*co+z*si)*scale,py=cy+(p.y*(1-D)+D*(p.h*(1+.25*sin(a*42))+.042*sin(a+T))+.116*depth)*scale;
-      let r=scale*p.size,flashing=.5+.5*sin(T*2.3+p.p*22);
+      let r=scale*p.size*ramp(0,.375,age),flashing=.5+.5*sin(T*2.3+p.p*22);
       if(p.type==='glint'){
         const s=r*2.2*(.23+pow(flashing,2));
         draw(c,starburst,px,py,s,s*1.24,.24*sin(T*.4+a),opacity*(.31+.69*flashing));
@@ -1013,13 +1510,17 @@ function decorate(k){
         draw(c,toyskins[p.type],px,py,s,s,p.type==='littleStar'?.3*sin(a+T):0,opacity);
       }
     }
+    const light=ramp(sleigh.crown-.12,sleigh.crown+.27,voyage);
+    if(!light)return;
     const sy=cy-.529*k,flame=.97+.045*sin(2.42*T);
+    const shine=(1-D)*light;
+    const crest=k*light*(1+.24*Math.exp(-16*(voyage-sleigh.crown-.38)**2));
     c.globalCompositeOperation='lighter';
-    draw(c,halo,cx,sy,.47*k*flame,.47*k*flame,0,.7*(1-D));
-    draw(c,starburst,cx,sy,.51*k,.31*k,.055*sin(T),.39*(1-D));
+    draw(c,halo,cx,sy,.47*crest*flame,.47*crest*flame,0,.7*shine);
+    draw(c,starburst,cx,sy,.51*crest,.31*crest,.055*sin(T),.39*shine);
     c.globalCompositeOperation='source-over';
-    draw(c,star,cx,sy,.163*k,.163*k,.04*sin(.95*T),1-D);
-    draw(c,starburst,cx-.017*k,sy-.007*k,.114*k*flame,.116*k*flame,.12,.95*(1-D));
+    draw(c,star,cx,sy,.163*crest,.163*crest,.04*sin(.95*T),shine);
+    draw(c,starburst,cx-.017*k,sy-.007*k,.114*k*flame,.116*k*flame,.12,.95*shine);
 }
 function projectPhotos(k,dt){
     let veil=0;
@@ -1033,7 +1534,7 @@ function projectPhotos(k,dt){
       const y0=cy+(y*(1-D)+D*(star[1]+.014*sin(T*1.13+a))+.116*depth)*scale;
       const s=scale*((cards.length>4?.152:.202)*(1-D)+D*(cards.length<=2?.33:cards.length<=5?.226:.175))*(.87+.13*vTree);
       const tilt=side*.119+.025*sin(T+a)+.045*sin(R);
-      const appear=limit(card.appear.advance(1,dt),0,1);
+      const appear=limit(card.appear.advance(1,dt),0,1)*ramp(sleigh.crown+1.87,sleigh.crown+2.66,voyage);
       const f=card.focus.advance(Number(state.focus===el),dt);
       const alpha=limit(f,0,1);
       veil=max(veil,alpha);
@@ -1061,14 +1562,20 @@ function tick(now){
     requestAnimationFrame(tick);
     if(!playing||document.hidden){frameTime=now;return}
     const dt=limit((now-frameTime)/1000,0,.061);
-    if(dt<.011&&frameTime)return;
+    if(dt<(state.cameraActive?.026:.011)&&frameTime)return;
     frameTime=now;T+=dt*(reduced?.32:1);
-    R=spin.advance(state.rotation+(!state.hold&&!reduced?.106*sin(T*.41):0),dt);
+    if(inFlight){
+       if(sheet.complete||T>3)voyage=min(sleigh.end,voyage+dt);
+       if(voyage>=sleigh.end)flightMode(false);
+    }
+    treeScale=inFlight?sleigh.position(voyage).scale:1;
+    R=spin.advance(state.rotation+(!state.hold&&!reduced&&!inFlight?.106*sin(T*.41):0),dt);
     Z=distance.advance(state.zoom,dt);
     D=limit(explode.advance(Number(state.scatter),dt),0,1);
-    const k=S*Z;
+    const k=S*Z*treeScale;
     sky(k);cloud(k);decorate(k);
-    bunny.draw(over,{cx,cy,k:S,time:T,glint:starburst,glow:halo});
+    bunny.draw(over,{cx,cy,k:S,time:T,glint:starburst,glow:halo,passengers:inFlight});
+    if(inFlight)sleigh.draw(over,{cx,cy,k:S,time:voyage,sheet,glow:halo,glint:starburst,star});
     projectPhotos(k,dt);
     $('world').style.setProperty('--nebula',D.toFixed(3));
 }
@@ -2847,6 +3354,7 @@ function zoomBy(m){
   $('resetView').hidden=!(Math.abs(scene.rotation%(2*Math.PI))>.045||Math.abs(scene.zoom-1)>.03);
 }
 function scatter(flag){
+  scene.skip();
   scene.selectPhoto(null);
   scene.scatter=flag;
   burst.setAttribute('aria-pressed',String(flag));
@@ -2863,8 +3371,9 @@ scene.notice=say;
 const shade=$('shade'),guide=$('guide'),share=$('sharePanel');
 const menus=[album,guide,share];
 function menu(){return menus.some(d=>d.open)}
-function info(msg){
+function info(msg,error=false){
   if(menu())return;
+  $('retryCam').hidden=!error;
   $('cameraNotice').textContent=msg;
   guide.showModal();
 }
@@ -2877,7 +3386,7 @@ for(const modal of menus){
   };
 }
 $('guideOk').onclick=()=>guide.close();
-hint.onclick=()=>{if(camOn)info('请只伸出一只手，让整个手掌出现在小窗里。画面在你的设备上处理。')};
+hint.onclick=()=>{if(camOn)info('把一只手完整放进小窗，保持手势，等金色进度条走满。摄像头画面只在本机处理。')};
 scene.selectPhoto=el=>{
   if(scene.focus)scene.focus.classList.remove('infront');
   scene.focus=el;
@@ -2887,6 +3396,11 @@ scene.selectPhoto=el=>{
 };
 $('exitPhoto').onclick=shade.onclick=()=>scene.selectPhoto(null);
 const hands=window.createHands({video:$('cam'),
+  onProgress(pose,count){
+    if(!camOn)return;
+    $('camFlag').textContent=pose?({open:'张掌',pinch:'捏合',fist:'握拳'}[pose]+' '+count+'/6'):count?'已找到手':'寻找手掌';
+    $('camMeter').style.transform='scaleX('+(pose?count/6:0)+')';
+  },
   onGesture(pose){
     if(menu())return;
     if(pose==='fist'||pose==='open'){
@@ -2900,23 +3414,32 @@ const hands=window.createHands({video:$('cam'),
     }
   },
   onStatus(kind,msg){
+    const before=camOn;
     camOn=!['off','error'].includes(kind);
+    scene.cameraActive=camOn;
     document.body.classList.toggle('camera',camOn);
     camera.setAttribute('aria-pressed',String(camOn));
     camera.querySelector('span').textContent=camOn?'关闭手势':'开启手势';
     camera.title=camOn?'关闭摄像头':'开启前置摄像头，画面仅在本机处理';
     $('camBox').hidden=!camOn;
     if(camOn){
-      $('camFlag').textContent=kind==='tracking'?'已识别':kind==='searching'?'等待手势':'准备中';
+      $('camFlag').textContent=kind==='tracking'?'已找到手':kind==='searching'?'寻找手掌':msg.match(/\d+%/)?.[0]||'准备中';
+      if(kind!=='tracking')$('camMeter').style.transform='scaleX(0)';
       hint.textContent=msg;
     }else{
       hint.innerHTML=normalHint;
-      if(kind==='error')info(msg+'。也可以直接拖动或双指缩放。');
+      if(kind==='error')info(msg+'。也可以点「星光散开」或轻点照片。',true);
     }
-    scene.layout();
+    if(before!==camOn)scene.layout();
   }
 });
-camera.onclick=()=>{if(camOn)hands.stop();else hands.start()};
+camera.onclick=()=>{scene.skip();if(camOn)hands.stop();else hands.start()};
+$('retryCam').onclick=()=>{guide.close();hands.start()};
+$('voyage').onclick=()=>{
+  if(scene.arriving){scene.skip();return}
+  reset();scene.replay();zoomBy(1);
+};
+for(const id of ['photos','send'])$(id).addEventListener('click',()=>scene.skip());
 $('exitCam').onclick=hands.stop;
 function setImmersive(active){
    screen.querySelector('use').setAttribute('href',active?'#contract':'#expand');
@@ -2940,6 +3463,7 @@ const world=$('world');
 scene.isDragging=()=>moved;
 world.onpointerdown=e=>{
   if(e.button!==0||menu()||scene.focus)return;
+  scene.skip();
   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(touches.size===1){down={x:e.clientX,y:e.clientY};moved=false}
   else moved=true;
@@ -2973,7 +3497,7 @@ world.onpointerup=e=>{
 };
 world.onpointercancel=e=>{moved=true;end(e)};
 world.onlostpointercapture=end;
-world.addEventListener('wheel',e=>{e.preventDefault();if(!scene.focus)zoomBy(Math.exp(-Math.max(-250,Math.min(250,e.deltaY*(e.deltaMode?20:1)))*.00155))},{passive:false});
+world.addEventListener('wheel',e=>{e.preventDefault();scene.skip();if(!scene.focus)zoomBy(Math.exp(-Math.max(-250,Math.min(250,e.deltaY*(e.deltaMode?20:1)))*.00155))},{passive:false});
 world.addEventListener('dblclick',e=>{if(e.target.id==='touch')reset()});
 addEventListener('keydown',e=>{
   if(menu())return;
@@ -2982,6 +3506,7 @@ addEventListener('keydown',e=>{
     document.body.classList.remove('immersive');setImmersive(false);return
   }
   if(e.target.closest('button'))return;
+  if(e.key.startsWith('Arrow')||[' ','+','-','Home'].includes(e.key))scene.skip();
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){scene.hold=true;scene.rotation+=e.key==='ArrowRight'?.19:-.19}
   else if(e.key==='ArrowUp'||e.key==='+')zoomBy(1.12);
   else if(e.key==='ArrowDown'||e.key==='-')zoomBy(1/1.12);
